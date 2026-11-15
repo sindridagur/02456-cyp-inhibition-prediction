@@ -6,3 +6,10 @@ data/
 runs/
 outputs/*
 !outputs/.gitkeep
+
+
+*.ckpt
+*.lgbm.txt
+*.pt
+*.pth
+multirun/
