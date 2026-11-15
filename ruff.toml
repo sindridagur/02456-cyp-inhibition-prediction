@@ -1,0 +1,11 @@
+required-version = "==0.16.10"
+
+extend-exclude = [
+    "models/__init__.py",
+    "models/atom_jepa.py",
+    "models/baselines.py",
+    "models/gbm.py",
+    "models/readouts.py",
+    "finetune.py",
+    "prepare_data.py",
+]
