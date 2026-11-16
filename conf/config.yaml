@@ -13,6 +13,6 @@ device: cuda
 
 hydra:
   run:
-    dir: runs/${task}/${model.name}/${now:%Y-%m-%d_%H-%M-%S}-seed${seed}
+    dir: runs/${task}/${model.name}/${now:%Y-%m-%d_%H-%M-%S}-${model.name}-${task}-seed${seed}
   job:
     chdir: false
