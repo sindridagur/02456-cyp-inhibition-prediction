@@ -14,9 +14,11 @@ set -euo pipefail
 #   bsub -env "MODEL=morgan_mlp, TASK=classification" < finetune.sh
 # MODEL: atom_jepa | morgan_mlp | rdkit_mlp | morgan_rdkit_mlp | morgan_rdkit_lgbm (see conf/model/)
 # TASK: regression | classification
+# SEED: seed to be able to measure how much results change based on seed.
 # OVERRIDES: extra Hydra overrides separated by spaces, e.g. OVERRIDES="train.epochs=50"
 MODEL="${MODEL:-atom_jepa}"
 TASK="${TASK:-regression}"
+SEED="${SEED:-42}"
 OVERRIDES="${OVERRIDES:-}"
 
 # Submit from the starter directory. Set up this venv BEFORE submitting.
@@ -35,5 +37,5 @@ python -c 'import torch; assert torch.cuda.is_available(), "CUDA-enabled PyTorch
 for f in train val test; do
     [[ -f "data/$TASK/$f.csv" ]] || { echo "Missing data/$TASK/$f.csv; run prepare_data.sh first" >&2; exit 2; }
 done
-# Results go to runs/<task>/<model>/<timestamp>/ (set in conf/config.yaml).
-python -u finetune.py model="$MODEL" task="$TASK" seed=42 device=cuda $OVERRIDES
+# Results go to runs/<task>/<model>/<timestamp>-seed<seed>/ (set in conf/config.yaml).
+python -u finetune.py model="$MODEL" task="$TASK" seed=$SEED device=cuda +commit_hash="$(git describe --dirty --always)" $OVERRIDES
