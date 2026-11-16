@@ -153,6 +153,13 @@ def main(cfg):
     targets = REG if task == 'regression' else CLS
     train_all = pd.read_csv(data / task / 'train.csv')
     val_all = pd.read_csv(data / task / 'val.csv')
+    if cfg.extra_data:
+        if task != "regression":
+            raise ValueError(f"Tried to train with surrogate data on something other than regression but surrogate data is only available for regression.")
+        if not Path(f"{data}/regression/train_extra.csv").exists():
+            raise ValueError(f"Tried to train with surrogate data but surrogate data not found in data/regression/train_extra.csv, run prepare_extra_data.sh first.")     
+        train_extra = pd.read_csv(data/"regression"/"train_extra.csv")
+        train_all = pd.concat([train_all, train_extra], ignore_index=True)
     frame = pd.concat([train_all, val_all], ignore_index=True)
     train = train_all[train_all[targets].notna().any(axis=1)].copy()
     val = val_all[val_all[targets].notna().any(axis=1)].copy()
