@@ -32,3 +32,25 @@ Simple file to track what the plan is for the next week. Updated once a week whe
 | Hinrik | Atom-JEPA (freeze/unfreeze) |
 | Hilmir | Baseline finalization |
 | Egill | Baseline finalization |
+
+
+## Week 47 (16–22 Nov)
+
+**Goals**
+- Atom-JEPA experiments
+    - Run baseline 3-5 times to see how results vary by seed
+    - Run and interpret freezing strategies
+    - Try a couple of learning rates
+    - See if optuna can be used to optimize other hyperparameters
+- Extra data (novartis), additional exploration if it can be added without taking up too much time
+- Preliminery results for Chem-Berta-2 model
+- Finsish Baseline section, interpretation and report writing
+
+**Who does what**
+
+| Who | Task |
+|-----|------|
+| Sindri | Extra data |
+| Hinrik | Atom-JEPA |
+| Hilmir | Chem-BERTa-2 |
+| Egill | Baseline finalize |
