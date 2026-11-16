@@ -13,3 +13,6 @@ outputs/*
 *.pt
 *.pth
 multirun/
+
+
+split.csv
