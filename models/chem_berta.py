@@ -89,4 +89,4 @@ class ChemBertaModel(nn.Module):
             raise ValueError(
                 f"cfg.pooling has to be masked_mean or first_token but is {self.cfg.pooling}"
             )
-        return self.readout(readout_inpu)
+        return self.readout(readout_input)
