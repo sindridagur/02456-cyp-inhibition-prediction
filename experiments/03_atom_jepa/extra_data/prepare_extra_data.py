@@ -22,7 +22,7 @@ def main():
     surrogate_frame = surrogate_frame.rename(columns=rename_cols)
 
     # surrogate data doesnt have all the regression targets
-    surrogate_frame[REG[0]] = pd.NA
+    surrogate_frame[REG[0]] = float("nan")
 
     surrogate_frame["canonical_smiles"] = surrogate_frame.SMILES.map(canonical)
 
