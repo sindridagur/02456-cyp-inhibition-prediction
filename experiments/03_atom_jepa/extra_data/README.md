@@ -15,7 +15,17 @@ It should be noted that the labels are model predictions and not measurements.
 
 It should be noted that for this initial analysis of the usefulness of the surrogate data, only regression labels were used as the units of the time dependent interaction is a boolean in the original data and a rate constant (that describes how fast the enzymes "die") in the surrogate data. Further investigation in this could maybe provide a relationship between the 2 but it was not done as a start. 
 
-It should be noted that duplicates in canonical smiles between the surrogate and val/test were removed to avoid leakage. Duplicates to train were also removed on the basis that we trust the original data better and test on data similar to it. 
+It should be noted that duplicates in canonical smiles between the surrogate and val/test were removed to avoid leakage. Duplicates to train were also removed on the basis that we trust the original data better and test on data similar to it. Output from preparation script:
+
+`Original surrogate data has 16372 rows after dropping NAs`
+
+`It has 16372 unique canonical SMILES`
+
+`after removing duplicates with data/regression/val.csv it has 16355 rows`
+
+`after removing duplicates with data/regression/val.csv and data/regression/test.csv it has 16339 rows`
+
+`after removing duplicates with data/regression/val.csv, data/regression/test.csv and data/regression/train.csv it has 16241 rows`
 
 ## Investigation of the novartis surrogate data
 
