@@ -148,8 +148,8 @@ def main():
     investigate_output["abs_diff"] = pd.Series(abs_diff)
     investigate_output["max_abs_diff"] = pd.Series(max_abs_diff)
 
-    investigate_output.to_csv(
-        "experiments/03_atom_jepa/extra_data/unfiltered_surrogate_mean_std_investigation.csv"
+    investigate_output.round(3).to_csv(
+        "experiments/03_atom_jepa/extra_data/unfiltered_surrogate_mean_std_investigation.csv",
     )
 
     # Make boxplot
