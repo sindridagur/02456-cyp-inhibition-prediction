@@ -1,0 +1,5 @@
+,mean_pubchem,std_pubchem,n_pubchem,mean_training,std_training,n_train,n_overlap,simple_diff,abs_diff,max_abs_diff
+CYP1A2_pIC50_direct_inhibition,5.435,0.69,4176,4.991,1.023,973,22,-0.749,0.808,1.903
+CYP2C9_pIC50_direct_inhibition,,,0,4.575,0.766,877,0,,,
+CYP2D6_pIC50_direct_inhibition,,,0,4.784,0.897,1041,0,,,
+CYP3A4_pIC50_direct_inhibition,,,0,4.11,1.084,1624,0,,,
