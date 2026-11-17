@@ -153,13 +153,23 @@ def main(cfg):
     targets = REG if task == 'regression' else CLS
     train_all = pd.read_csv(data / task / 'train.csv')
     val_all = pd.read_csv(data / task / 'val.csv')
-    if cfg.extra_data:
+    if cfg.extra_data=="surrogate":
         if task != "regression":
             raise ValueError(f"Tried to train with surrogate data on something other than regression but surrogate data is only available for regression.")
         if not Path(f"{data}/regression/train_extra.csv").exists():
             raise ValueError(f"Tried to train with surrogate data but surrogate data not found in data/regression/train_extra.csv, run prepare_extra_data.sh first.")     
         train_extra = pd.read_csv(data/"regression"/"train_extra.csv")
         train_all = pd.concat([train_all, train_extra], ignore_index=True)
+    elif cfg.extra_data == "pubchem":
+        if task != "regression":
+            raise ValueError(f"Tried to train with pubchem data on something other than regression but pubchem data is only available for regression.")
+        if not Path(f"{data}/regression/train_pubchem.csv").exists():
+            raise ValueError(f"Tried to train with pubchem data but pubchem data not found in data/regression/train_pubchem.csv, run prepare_pubchem_data.sh first.")     
+        train_pubchem = pd.read_csv(data/"regression"/"train_pubchem.csv")
+        train_all = pd.concat([train_all, train_pubchem], ignore_index=True)
+    elif cfg.extra_data is not None:
+        raise ValueError(f"Extra data dial set to {cfg.extra_data} but can only be surrogate, pubchem or null")
+
     frame = pd.concat([train_all, val_all], ignore_index=True)
     train = train_all[train_all[targets].notna().any(axis=1)].copy()
     val = val_all[val_all[targets].notna().any(axis=1)].copy()
