@@ -3,6 +3,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 from prepare_data import REG, canonical, conformer
@@ -10,74 +11,84 @@ from prepare_data import REG, canonical, conformer
 
 def main():
     pubchem_frame = pd.read_csv(
-        "experiments/03_atom_jepa/extra_data/public_data/aid410_cyp1a2.csv"
-    ).dropna()
+        "experiments/03_atom_jepa/public_data/aid410_cyp1a2.csv"
+    )[
+        ["PUBCHEM_EXT_DATASOURCE_SMILES", "Qualified AC50", "PUBCHEM_ACTIVITY_OUTCOME"]
+    ].dropna()
+
+    pubchem_frame = pubchem_frame[
+        pubchem_frame["PUBCHEM_ACTIVITY_OUTCOME"] != "Inconclusive"
+    ]
 
     rename_cols = {
-        "Structure": "SMILES",
-        "pIC50_CYP3A4": REG[3],
-        "pIC50_CYP2C9": REG[1],
-        "pIC50_CYP2D6": REG[2],
+        "PUBCHEM_EXT_DATASOURCE_SMILES": "SMILES",
+        "Qualified AC50": REG[0],
     }
-    surrogate_frame = surrogate_frame.rename(columns=rename_cols)
+    pubchem_frame = pubchem_frame.rename(columns=rename_cols)
 
-    # surrogate data doesnt have all the regression targets
-    surrogate_frame[REG[0]] = float("nan")
+    pubchem_frame[REG[0]] = -np.log10(pubchem_frame[REG[0]])
 
-    surrogate_frame["canonical_smiles"] = surrogate_frame.SMILES.map(canonical)
+    pubchem_frame["canonical_smiles"] = pubchem_frame.SMILES.map(canonical)
 
-    print(f"Original surrogate data has {len(surrogate_frame)} rows after dropping NAs")
-    print(
-        f"It has {surrogate_frame.canonical_smiles.nunique()} unique canonical SMILES"
+    pubchem_frame = (
+        pubchem_frame.groupby("canonical_smiles")
+        .agg({"SMILES": "first", REG[0]: "median"})
+        .reset_index()
     )
 
-    surrogate_frame_original = surrogate_frame.copy()
+    # pubchem data doesnt have all the regression targets
+    pubchem_frame[[*REG[1:4]]] = float("nan")
+
+    print(f"Original pubchem data has {len(pubchem_frame)} rows after dropping NAs")
+    print(f"It has {pubchem_frame.canonical_smiles.nunique()} unique canonical SMILES")
+
+    pubchem_frame_original = pubchem_frame.copy()
 
     val_frame = pd.read_csv("data/regression/val.csv")
     test_frame = pd.read_csv("data/regression/test.csv")
     train_frame = pd.read_csv("data/regression/train.csv")
 
-    val_duplicates = set(surrogate_frame["canonical_smiles"]) & set(
+    val_duplicates = set(pubchem_frame["canonical_smiles"]) & set(
         val_frame["canonical_smiles"]
     )
 
-    surrogate_frame = surrogate_frame[
-        ~surrogate_frame["canonical_smiles"].isin(val_duplicates)
+    pubchem_frame = pubchem_frame[
+        ~pubchem_frame["canonical_smiles"].isin(val_duplicates)
     ]
     print(
-        f"after removing duplicates with data/regression/val.csv it has {len(surrogate_frame)} rows"
+        f"after removing duplicates with data/regression/val.csv it has {len(pubchem_frame)} rows"
     )
 
-    test_duplicates = set(surrogate_frame["canonical_smiles"]) & set(
+    test_duplicates = set(pubchem_frame["canonical_smiles"]) & set(
         test_frame["canonical_smiles"]
     )
 
-    surrogate_frame = surrogate_frame[
-        ~surrogate_frame["canonical_smiles"].isin(test_duplicates)
+    pubchem_frame = pubchem_frame[
+        ~pubchem_frame["canonical_smiles"].isin(test_duplicates)
     ]
 
     print(
-        f"after removing duplicates with data/regression/val.csv and data/regression/test.csv it has {len(surrogate_frame)} rows"
+        f"after removing duplicates with data/regression/val.csv and data/regression/test.csv it has {len(pubchem_frame)} rows"
     )
-    train_duplicates = set(surrogate_frame["canonical_smiles"]) & set(
+    train_duplicates = set(pubchem_frame["canonical_smiles"]) & set(
         train_frame["canonical_smiles"]
     )
 
-    surrogate_frame = surrogate_frame[
-        ~surrogate_frame["canonical_smiles"].isin(train_duplicates)
+    pubchem_frame = pubchem_frame[
+        ~pubchem_frame["canonical_smiles"].isin(train_duplicates)
     ]
 
     print(
-        f"after removing duplicates with data/regression/val.csv, data/regression/test.csv and data/regression/train.csv it has {len(surrogate_frame)} rows"
+        f"after removing duplicates with data/regression/val.csv, data/regression/test.csv and data/regression/train.csv it has {len(pubchem_frame)} rows"
     )
 
-    surrogate_frame["key"] = surrogate_frame.SMILES.map(
+    pubchem_frame["key"] = pubchem_frame.SMILES.map(
         lambda s: hashlib.sha256(s.encode()).hexdigest()
     )
 
     folder = Path("data/conformers")
     folder.mkdir(exist_ok=True)
-    unique = surrogate_frame.drop_duplicates("key")
+    unique = pubchem_frame.drop_duplicates("key")
     work = [(r.key, r.SMILES, str(folder), 42) for r in unique.itertuples()]
     results = []
     with ProcessPoolExecutor(max_workers=8) as pool:
@@ -86,25 +97,25 @@ def main():
             if i % 100 == 0:
                 print(f"Conformers {i}/{len(work)}", flush=True)
     report = pd.DataFrame(results, columns=["key", "error"])
-    report.to_csv(Path("data/conformer_report_extra_data.csv"), index=False)
+    report.to_csv(Path("data/conformer_report_pubchem_data.csv"), index=False)
     failed = set(report.loc[report.error != "", "key"])
-    surrogate_frame[surrogate_frame.key.isin(failed)].to_csv(
-        Path("data/excluded_conformer_failures_extra_data.csv"), index=False
+    pubchem_frame[pubchem_frame.key.isin(failed)].to_csv(
+        Path("data/excluded_conformer_failures_pubchem_data.csv"), index=False
     )
-    surrogate_frame = surrogate_frame[~surrogate_frame.key.isin(failed)].reset_index(
+    pubchem_frame = pubchem_frame[~pubchem_frame.key.isin(failed)].reset_index(
         drop=True
     )
-    surrogate_frame["split"] = "train"
-    surrogate_frame = surrogate_frame.reindex(columns=train_frame.columns)
-    surrogate_frame.to_csv(Path("data/regression/train_extra.csv"), index=False)
+    pubchem_frame["split"] = "train"
+    pubchem_frame = pubchem_frame.reindex(columns=train_frame.columns)
+    pubchem_frame.to_csv(Path("data/regression/train_pubchem.csv"), index=False)
 
     ## Investigate a little the extra data and compare to original training data
-    surroogate_investigate_frame = surrogate_frame_original.drop(
-        columns=["SMILES", "canonical_smiles", "Source", "log_kobs"]
+    pubchem_investigate_frame = pubchem_frame_original.drop(
+        columns=["SMILES", "canonical_smiles"]
     )
-    mean_surrogate = surroogate_investigate_frame.mean(axis=0, skipna=True)
-    std_surrogate = surroogate_investigate_frame.std(axis=0, skipna=True)
-    n_surrogate = surroogate_investigate_frame.count(axis=0, numeric_only=True)
+    mean_pubchem = pubchem_investigate_frame.mean(axis=0, skipna=True)
+    std_pubchem = pubchem_investigate_frame.std(axis=0, skipna=True)
+    n_pubchem = pubchem_investigate_frame.count(axis=0, numeric_only=True)
 
     train_investigate_frame = train_frame[REG]
     mean_train = train_investigate_frame.mean(axis=0, skipna=True)
@@ -113,9 +124,9 @@ def main():
 
     investigate_output = pd.DataFrame(
         {
-            "mean_surrogate": mean_surrogate,
-            "std_surrogate": std_surrogate,
-            "n_surrogate": n_surrogate,
+            "mean_pubchem": mean_pubchem,
+            "std_pubchem": std_pubchem,
+            "n_pubchem": n_pubchem,
             "mean_training": mean_train,
             "std_training": std_train,
             "n_train": n_train,
@@ -123,9 +134,9 @@ def main():
     )
 
     disrepency_investigation_df = train_frame[["canonical_smiles", *REG]].merge(
-        surrogate_frame_original[["canonical_smiles", *REG]],
+        pubchem_frame_original[["canonical_smiles", *REG]],
         on="canonical_smiles",
-        suffixes=("_train", "_surrogate"),
+        suffixes=("_train", "_pubchem"),
         validate="one_to_one",
     )
 
@@ -136,7 +147,7 @@ def main():
     for cyp in REG:
         diff = (
             disrepency_investigation_df[f"{cyp}_train"]
-            - disrepency_investigation_df[f"{cyp}_surrogate"]
+            - disrepency_investigation_df[f"{cyp}_pubchem"]
         )
         simple_diff[cyp] = diff.mean()
         max_abs_diff[cyp] = diff.abs().max()
@@ -149,26 +160,26 @@ def main():
     investigate_output["max_abs_diff"] = pd.Series(max_abs_diff)
 
     investigate_output.round(3).to_csv(
-        "experiments/03_atom_jepa/extra_data/unfiltered_surrogate_mean_std_investigation.csv",
+        "experiments/03_atom_jepa/public_data/unfiltered_pubchem_mean_std_investigation.csv",
     )
 
     # Make boxplot
-    surrogate_frame_original["source"], train_frame["source"] = "surrogate", "train"
+    pubchem_frame_original["source"], train_frame["source"] = "pubchem", "train"
     boxplot_frame = pd.concat(
-        [train_frame, surrogate_frame_original],
+        [train_frame, pubchem_frame_original],
         axis=0,
-    ).drop(columns=[REG[0]])
+    ).drop(columns=REG[1:])
 
     boxplot_frame.boxplot(
-        column=[*REG[1:]],
+        column=[REG[0]],
         by="source",
-        figsize=(12, 4),
-        layout=(1, 3),
+        figsize=(4, 4),
+        layout=(1, 1),
         showfliers=False,
     )
     plt.suptitle("")
     plt.tight_layout()
-    plt.savefig("experiments/03_atom_jepa/extra_data/boxplot_comparison.png")
+    plt.savefig("experiments/03_atom_jepa/public_data/boxplot_comparison.png")
 
 
 if __name__ == "__main__":
