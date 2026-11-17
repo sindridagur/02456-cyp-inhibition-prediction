@@ -1,4 +1,5 @@
-# How to reproduce the data
+# Surrogate data
+## How to reproduce the data
 
 The data is already saved in this folder. This is just a guide on how one would reproduce it. 
 
@@ -10,6 +11,10 @@ The data is already saved in this folder. This is just a guide on how one would 
 5. Save as CSV UTF-8, filename novartis_surrogate.csv
 
 It should be noted that the labels are model predictions and not measurements. 
+
+
+## Investigation of the surrogate data
+
 
 ## Source
 [Fluetsch et al., Deep Learning Models Compared to Experimental Variability for the Prediction of CYP3A4 Time-Dependent Inhibition, Chem. Res. Toxicol. 37(4):549–560, 2024.](https://doi.org/10.1021/acs.chemrestox.3c00305)
