@@ -12,9 +12,11 @@ from prepare_data import REG, canonical, conformer
 def main():
     pubchem_frame = pd.read_csv(
         "experiments/03_atom_jepa/public_data/aid410_cyp1a2.csv"
-    )[
-        ["PUBCHEM_EXT_DATASOURCE_SMILES", "Qualified AC50", "PUBCHEM_ACTIVITY_OUTCOME"]
-    ].dropna()
+    )[["PUBCHEM_EXT_DATASOURCE_SMILES", "Qualified AC50", "PUBCHEM_ACTIVITY_OUTCOME"]]
+    pubchem_frame["Qualified AC50"] = pd.to_numeric(
+        pubchem_frame["Qualified AC50"], errors="coerce"
+    )
+    pubchem_frame = pubchem_frame.dropna()
 
     pubchem_frame = pubchem_frame[
         pubchem_frame["PUBCHEM_ACTIVITY_OUTCOME"] != "Inconclusive"
