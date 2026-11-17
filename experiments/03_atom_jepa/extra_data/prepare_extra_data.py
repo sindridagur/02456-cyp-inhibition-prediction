@@ -157,15 +157,16 @@ def main():
     boxplot_frame = pd.concat(
         [train_frame, surrogate_frame_original],
         axis=0,
-    )
+    ).drop(columns=[REG[0]])
 
     boxplot_frame.boxplot(
-        column=[*REG],
+        column=[*REG[1:]],
         by="source",
-        figsize=(16, 4),
-        layout=(1, 4),
+        figsize=(12, 4),
+        layout=(1, 3),
         showfliers=False,
     )
+    plt.suptitle("")
     plt.tight_layout()
     plt.savefig("experiments/03_atom_jepa/extra_data/boxplot_comparison.png")
 
