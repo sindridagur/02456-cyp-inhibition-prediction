@@ -2,6 +2,7 @@ import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pandas as pd
 
 from prepare_data import REG, canonical, conformer
@@ -29,6 +30,8 @@ def main():
     print(
         f"It has {surrogate_frame.canonical_smiles.nunique()} unique canonical SMILES"
     )
+
+    surrogate_frame_original = surrogate_frame.copy()
 
     val_frame = pd.read_csv("data/regression/val.csv")
     test_frame = pd.read_csv("data/regression/test.csv")
@@ -94,6 +97,77 @@ def main():
     surrogate_frame["split"] = "train"
     surrogate_frame = surrogate_frame.reindex(columns=train_frame.columns)
     surrogate_frame.to_csv(Path("data/regression/train_extra.csv"), index=False)
+
+    ## Investigate a little the extra data and compare to original training data
+    surroogate_investigate_frame = surrogate_frame_original.drop(
+        columns=["SMILES", "canonical_smiles", "Source", "log_kobs"]
+    )
+    mean_surrogate = surroogate_investigate_frame.mean(axis=0, skipna=True)
+    std_surrogate = surroogate_investigate_frame.std(axis=0, skipna=True)
+    n_surrogate = surroogate_investigate_frame.count(axis=0, numeric_only=True)
+
+    train_investigate_frame = train_frame[REG]
+    mean_train = train_investigate_frame.mean(axis=0, skipna=True)
+    std_train = train_investigate_frame.std(axis=0)
+    n_train = train_investigate_frame.count(axis=0, numeric_only=True)
+
+    investigate_output = pd.DataFrame(
+        {
+            "mean_surrogate": mean_surrogate,
+            "std_surrogate": std_surrogate,
+            "n_surrogate": n_surrogate,
+            "mean_training": mean_train,
+            "std_training": std_train,
+            "n_train": n_train,
+        }
+    )
+
+    disrepency_investigation_df = train_frame[["canonical_smiles", *REG]].merge(
+        surrogate_frame_original[["canonical_smiles", *REG]],
+        on="canonical_smiles",
+        suffixes=("_train", "_surrogate"),
+        validate="one_to_one",
+    )
+
+    simple_diff = {}
+    max_abs_diff = {}
+    abs_diff = {}
+    n_overlap = {}
+    for cyp in REG:
+        diff = (
+            disrepency_investigation_df[f"{cyp}_train"]
+            - disrepency_investigation_df[f"{cyp}_surrogate"]
+        )
+        simple_diff[cyp] = diff.mean()
+        max_abs_diff[cyp] = diff.abs().max()
+        abs_diff[cyp] = diff.abs().mean()
+        n_overlap[cyp] = diff.count()
+
+    investigate_output["n_overlap"] = pd.Series(n_overlap)
+    investigate_output["simple_diff"] = pd.Series(simple_diff)
+    investigate_output["abs_diff"] = pd.Series(abs_diff)
+    investigate_output["max_abs_diff"] = pd.Series(max_abs_diff)
+
+    investigate_output.to_csv(
+        "experiments/03_atom_jepa/extra_data/unfiltered_surrogate_mean_std_investigation.csv"
+    )
+
+    # Make boxplot
+    surrogate_frame_original["source"], train_frame["source"] = "surrogate", "train"
+    boxplot_frame = pd.concat(
+        [train_frame, surrogate_frame_original],
+        axis=0,
+    )
+
+    boxplot_frame.boxplot(
+        column=[*REG],
+        by="source",
+        figsize=(16, 4),
+        layout=(1, 4),
+        showfliers=False,
+    )
+    plt.tight_layout()
+    plt.savefig("experiments/03_atom_jepa/extra_data/boxplot_comparison.png")
 
 
 if __name__ == "__main__":
