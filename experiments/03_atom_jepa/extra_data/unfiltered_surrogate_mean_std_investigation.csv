@@ -1,5 +1,5 @@
 ,mean_surrogate,std_surrogate,n_surrogate,mean_training,std_training,n_train,n_overlap,simple_diff,abs_diff,max_abs_diff
-CYP1A2_pIC50_direct_inhibition,,,,4.991,1.023,973,0,,,
-CYP2C9_pIC50_direct_inhibition,4.805315538724652,0.22515173145286513,16372.0,4.575,0.766,877,24,-0.405,0.769,2.554
-CYP2D6_pIC50_direct_inhibition,4.853697593452236,0.3289188710180027,16372.0,4.784,0.897,1041,48,-0.314,0.52,2.701
-CYP3A4_pIC50_direct_inhibition,4.986352430979721,0.39445775990123216,16372.0,4.11,1.084,1624,33,-1.327,1.393,3.065
+CYP1A2_pIC50_direct_inhibition,,,0,4.991,1.023,973,0,,,
+CYP2C9_pIC50_direct_inhibition,4.805,0.225,16372,4.575,0.766,877,24,-0.405,0.769,2.554
+CYP2D6_pIC50_direct_inhibition,4.854,0.329,16372,4.784,0.897,1041,48,-0.314,0.52,2.701
+CYP3A4_pIC50_direct_inhibition,4.986,0.394,16372,4.11,1.084,1624,33,-1.327,1.393,3.065
