@@ -36,6 +36,7 @@ It should be noted that for this initial analysis of the usefulness of the surro
 Table: from unfiltered_surrogate_mean_std_investigation.csv, the lower part of the table (n_overlap and below) compares labels for molecules that have the same canonical smiles representation. 
 
 ![boxplot figure](boxplot_comparison.png)
+
 figure: generated with prepare_extra_data.py, CYP1A2 not in surrogate data
 
 We generated some statistics to compare our original training (training data from here on) data to the surrogate data. We also generated a figure with 3 boxplots to compare the distributions between of the training data with the surrogate data. 
