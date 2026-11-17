@@ -21,16 +21,17 @@ It should be noted that for this initial analysis of the usefulness of the surro
 
 |                                        | **CYP1A2_pIC50_direct_inhibition** | **CYP2C9_pIC50_direct_inhibition** | **CYP2D6_pIC50_direct_inhibition** | **CYP3A4_pIC50_direct_inhibition** |
 |----------------------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|
-| **mean_surrogate**                     |                                    | 4.805315538724652                  | 4.853697593452236                  | 4.986352430979721                  |
-| **std_surrogate**                      |                                    | 0.22515173145286513                | 0.3289188710180027                 | 0.39445775990123216                |
-| **n_surrogate**                        |                                    | 16372.0                            | 16372.0                            | 16372.0                            |
+| **mean_surrogate**                     |                                    | 4.805                              | 4.854                              | 4.986                              |
+| **std_surrogate**                      |                                    | 0.225                              | 0.329                              | 0.394                              |
+| **n_surrogate**                        | 0                                  | 16372                              | 16372                              | 16372                              |
 | **mean_training**                      | 4.991                              | 4.575                              | 4.784                              | 4.11                               |
 | **std_training**                       | 1.023                              | 0.766                              | 0.897                              | 1.084                              |
 | **n_train**                            | 973                                | 877                                | 1041                               | 1624                               |
 | **n_overlap**                          | 0                                  | 24                                 | 48                                 | 33                                 |
 | **mean signed diff (train-surrogate)** |                                    | -0.405                             | -0.314                             | -1.327                             |
-| **mean abs_diff**                      |                                    | 0.769                              | 0.52                               | 1.393                              |
+| **mean abs diff**                      |                                    | 0.769                              | 0.52                               | 1.393                              |
 | **max_abs_diff**                       |                                    | 2.554                              | 2.701                              | 3.065                              |
+
 
 Table: from unfiltered_surrogate_mean_std_investigation.csv, the lower part of the table (n_overlap and below) compares labels for molecules that have the same canonical smiles representation. 
 
@@ -44,10 +45,13 @@ We generated some statistics to compare our original training (training data fro
 - there is also a noticable difference between the training and surrogate data means, surrogate mean being higher in all cases but of varying scale.
 - The lower part of the table shows that there are a handful of entries that overlap(have the same canonical SMILES representation) in the 2 datasets, overall there seems to be a large unsymmetrical difference between the training labels and the surrogate labels for these overlapping entries. 
 
+### Findings from paper
+The model was trained with the primary objective of time dependent inhibition for CYP3A4 with auxilliary task of predicting reversible inhibition of CYP2C9, CYP2D6 and CYP3A4. It notes that they used public data in addition to confidential data to train the auxilliary tasks so we want to investigate if we can get ahold of and use that public data. Novartis notes that they didn't benefit from the additional public data but they had more data to begin with (45.000 TDI observations for the primary task) than our 877-1624 data points so it could be interesting to investigate. 
+
 ### Implication for training with surrogate
 The above points seem to indicate that the 2 datasets are not from the same data-generation mechanism and doubt should be had on whether the surrogate training data can help us achieve a better model. 
 
-### Prediction for training with novartis model 
+### Prediction for training with novartis model-prediction surrogate
 No impact at best, distribution shift will probably make val perform worse for CYP2C9, CYP2D6 and CYP3A4 and as there are no labels for CYP1A2 but we will add more training example for the others, we expect that it could drown out the signal from the 973 training points.  
 
 ## Source
