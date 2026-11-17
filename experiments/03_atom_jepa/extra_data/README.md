@@ -13,28 +13,29 @@ The data is already saved in this folder. This is just a guide on how one would 
 It should be noted that the labels are model predictions and not measurements. 
 
 
-It should be noted that for this initial analysis of the usefulness of the surrogate data, only regression labels were used as the units of the time dependent interaction is a boolean in the original data and a growth rate in the surrogate data. Further investigation in this could maybe provide a relationship between the 2 but it was not done as a start. 
+It should be noted that for this initial analysis of the usefulness of the surrogate data, only regression labels were used as the units of the time dependent interaction is a boolean in the original data and a rate constant (that describes how fast the enzymes "die") in the surrogate data. Further investigation in this could maybe provide a relationship between the 2 but it was not done as a start. 
 
-## Investigation of the surrogate data
+## Investigation of the novartis surrogate data
 
 
 
-|                        | **CYP1A2_pIC50_direct_inhibition** | **CYP2C9_pIC50_direct_inhibition** | **CYP2D6_pIC50_direct_inhibition** | **CYP3A4_pIC50_direct_inhibition** |
-|------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|
-| **mean_surrogate**     |                                    | 4.805315538724652                  | 4.853697593452236                  | 4.986352430979721                  |
-| **std_surrogate**      |                                    | 0.22515173145286513                | 0.3289188710180027                 | 0.39445775990123216                |
-| **n_surrogate**        |                                    | 16372.0                            | 16372.0                            | 16372.0                            |
-| **mean_training**      | 4.991397908693731                  | 4.574635788199544                  | 4.7836818242814605                 | 4.110022796817118                  |
-| **std_training**       | 1.0234250532186246                 | 0.765785127856224                  | 0.8972747084772803                 | 1.084415914714786                  |
-| **n_train**            | 973                                | 877                                | 1041                               | 1624                               |
-| **n_overlap**          | 0                                  | 24                                 | 48                                 | 33                                 |
-| **mean diff** (train-surrogate)          |                                    | -0.40477264537499985               | -0.31430638810416645               | -1.326775300727273                 |
-| **mean absolute diff** |                                    | 0.7689999436249999                 | 0.5197707290624999                 | 1.3930002905454546                 |
-| **max_abs_diff**       |                                    | 2.5540366850000003                 | 2.7009159899999995                 | 3.0651675369999998                 |
+|                                        | **CYP1A2_pIC50_direct_inhibition** | **CYP2C9_pIC50_direct_inhibition** | **CYP2D6_pIC50_direct_inhibition** | **CYP3A4_pIC50_direct_inhibition** |
+|----------------------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|
+| **mean_surrogate**                     |                                    | 4.805315538724652                  | 4.853697593452236                  | 4.986352430979721                  |
+| **std_surrogate**                      |                                    | 0.22515173145286513                | 0.3289188710180027                 | 0.39445775990123216                |
+| **n_surrogate**                        |                                    | 16372.0                            | 16372.0                            | 16372.0                            |
+| **mean_training**                      | 4.991                              | 4.575                              | 4.784                              | 4.11                               |
+| **std_training**                       | 1.023                              | 0.766                              | 0.897                              | 1.084                              |
+| **n_train**                            | 973                                | 877                                | 1041                               | 1624                               |
+| **n_overlap**                          | 0                                  | 24                                 | 48                                 | 33                                 |
+| **mean signed diff (train-surrogate)** |                                    | -0.405                             | -0.314                             | -1.327                             |
+| **mean abs_diff**                      |                                    | 0.769                              | 0.52                               | 1.393                              |
+| **max_abs_diff**                       |                                    | 2.554                              | 2.701                              | 3.065                              |
+
 Table: from unfiltered_surrogate_mean_std_investigation.csv, the lower part of the table (n_overlap and below) compares labels for molecules that have the same canonical smiles representation. 
 
 ![boxplot figure](boxplot_comparison.png)
-figure: generated with prepare_extra_data.py
+figure: generated with prepare_extra_data.py, CYP1A2 not in surrogate data
 
 We generated some statistics to compare our original training (training data from here on) data to the surrogate data. We also generated a figure with 3 boxplots to compare the distributions between of the training data with the surrogate data. 
 
@@ -46,6 +47,8 @@ We generated some statistics to compare our original training (training data fro
 ### Implication for training with surrogate
 The above points seem to indicate that the 2 datasets are not from the same data-generation mechanism and doubt should be had on whether the surrogate training data can help us achieve a better model. 
 
+### Prediction for training with novartis model 
+No impact at best, distribution shift will probably make val perform worse for CYP2C9, CYP2D6 and CYP3A4 and as there are no labels for CYP1A2 but we will add more training example for the others, we expect that it could drown out the signal from the 973 training points.  
 
 ## Source
 [Fluetsch et al., Deep Learning Models Compared to Experimental Variability for the Prediction of CYP3A4 Time-Dependent Inhibition, Chem. Res. Toxicol. 37(4):549–560, 2024.](https://doi.org/10.1021/acs.chemrestox.3c00305)
