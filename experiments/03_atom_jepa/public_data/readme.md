@@ -11,7 +11,7 @@ The data is already saved in this folder. This is just a guide on how one would 
 
 The data only has regression labels for CYP1A2
 
-It should be noted that duplicates in canonical smiles between the surrogate and val/test were removed to avoid leakage. Duplicates to train were also removed on the basis that we trust the original data better and test on data similar to it. Output from preparation script:
+It should be noted that duplicates in canonical smiles between the pubchem data and val/test were removed to avoid leakage. Duplicates to train were also removed on the basis that we trust the original data better and test on data similar to it. Output from preparation script:
 
 `Original pubchem data has 4176 rows after dropping NAs`
 
@@ -23,45 +23,44 @@ It should be noted that duplicates in canonical smiles between the surrogate and
 
 `after removing duplicates with data/regression/val.csv, data/regression/test.csv and data/regression/train.csv it has 4120 rows`
 
-## Investigation of the novartis surrogate data
+the final file has 4078 molecules, 42 omitted due to conformer failures
+
+## Investigation of the pubchem data
 
 
 
-|                                        | **CYP1A2_pIC50_direct_inhibition** | **CYP2C9_pIC50_direct_inhibition** | **CYP2D6_pIC50_direct_inhibition** | **CYP3A4_pIC50_direct_inhibition** |
+| ****                                   | **CYP1A2_pIC50_direct_inhibition** | **CYP2C9_pIC50_direct_inhibition** | **CYP2D6_pIC50_direct_inhibition** | **CYP3A4_pIC50_direct_inhibition** |
 |----------------------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|
-| **mean_surrogate**                     |                                    | 4.805                              | 4.854                              | 4.986                              |
-| **std_surrogate**                      |                                    | 0.225                              | 0.329                              | 0.394                              |
-| **n_surrogate**                        | 0                                  | 16372                              | 16372                              | 16372                              |
+| **mean_pubchem**                       | 5.435                              |                                    |                                    |                                    |
+| **std_pubchem**                        | 0.69                               |                                    |                                    |                                    |
+| **n_pubchem**                          | 4176                               | 0                                  | 0                                  | 0                                  |
 | **mean_training**                      | 4.991                              | 4.575                              | 4.784                              | 4.11                               |
 | **std_training**                       | 1.023                              | 0.766                              | 0.897                              | 1.084                              |
 | **n_train**                            | 973                                | 877                                | 1041                               | 1624                               |
-| **n_overlap**                          | 0                                  | 24                                 | 48                                 | 33                                 |
-| **mean signed diff (train-surrogate)** |                                    | -0.405                             | -0.314                             | -1.327                             |
-| **mean abs diff**                      |                                    | 0.769                              | 0.52                               | 1.393                              |
-| **max_abs_diff**                       |                                    | 2.554                              | 2.701                              | 3.065                              |
-
-
-Table: from unfiltered_surrogate_mean_std_investigation.csv, the lower part of the table (n_overlap and below) compares labels for molecules that have the same canonical smiles representation. 
+| **n_overlap**                          | 22                                 | 0                                  | 0                                  | 0                                  |
+| **mean signed diff (train-pubchem)** | -0.749                             |                                    |                                    |                                    |
+| **mean abs diff**                      | 0.808                              |                                    |                                    |                                    |
+| **max_abs_diff**                       | 1.903                              |                                    |                                    |                                    |
+Table: from unfiltered_pubchem_mean_std_investigation.csv, the lower part of the table (n_overlap and below) compares labels for molecules that have the same canonical smiles representation. 
 
 ![boxplot figure](boxplot_comparison.png)
 
-figure: generated with prepare_extra_data.py, CYP1A2 not in surrogate data
+figure: generated with prepare_pubchem_data.py, only CYP1A2 in pubchem data
 
-We generated some statistics to compare our original training (training data from here on) data to the surrogate data. We also generated a figure with 3 boxplots to compare the distributions between of the training data with the surrogate data. 
+We generated some statistics to compare our original training (training data from here on) data to the pubchem data. We also generated a figure with 1 boxplot to compare the distribution between of the training data with the pubchem data. 
 
 ### Findings from statistics and figure
-- The distributions vary seem to vary a lot, the std deviation is far smaller for the surrogate data, also seen in the box plots.
-- there is also a noticable difference between the training and surrogate data means, surrogate mean being higher in all cases but of varying scale.
-- The lower part of the table shows that there are a handful of entries that overlap(have the same canonical SMILES representation) in the 2 datasets, overall there seems to be a large unsymmetrical difference between the training labels and the surrogate labels for these overlapping entries. 
+- We still have a difference of mean, we know here that they dont produce a value for molecules that are inactive (have a higher IC50 (lower pIC50) than some threshhold)(https://pubchem.ncbi.nlm.nih.gov/bioassay/410#section=Description) which is likely the reason the pubchem data has a higher mean
+- The std deviations are closer between the training and pubchem than between the surrogate and training
+- We still have a difference in overlapping molecules
 
-### Findings from paper
-The model was trained with the primary objective of time dependent inhibition for CYP3A4 with auxilliary task of predicting reversible inhibition of CYP2C9, CYP2D6 and CYP3A4. It notes that they used public data in addition to confidential data to train the auxilliary tasks so we want to investigate if we can get ahold of and use that public data. Novartis notes that they didn't benefit from the additional public data but they had more data to begin with (45.000 TDI observations for the primary task) than our 877-1624 data points so it could be interesting to investigate. 
 
-### Implication for training with surrogate
-The above points seem to indicate that the 2 datasets are not from the same data-generation mechanism and doubt should be had on whether the surrogate training data can help us achieve a better model. 
+### Prediction for training with pubchem data
+This data is experimental, so it is real, it is however also deviating from our training data. It can be seen especially in the deviation between the labels for the overlapping molecules between the training and pubchem data. Nevertheless we are inclined to believe that this data is better than the surrogate because it is real, the distribution seems to be closer to our training distribution (however shifted up because of lack of molecules that have low pIC50 values).
 
-### Prediction for training with novartis model-prediction surrogate
-No impact at best, distribution shift will probably make val perform worse for CYP2C9, CYP2D6 and CYP3A4 and as there are no labels for CYP1A2 but we will add more training example for the others, we expect that it could drown out the signal from the 973 training points.  
+We predict that this dataset helps our training, at least for CYP1A2, it could harm the others as they are now more underrepresented in training. 
 
 ## Source
-[Fluetsch et al., Deep Learning Models Compared to Experimental Variability for the Prediction of CYP3A4 Time-Dependent Inhibition, Chem. Res. Toxicol. 37(4):549–560, 2024.](https://doi.org/10.1021/acs.chemrestox.3c00305)
+paper that pointed to data: [Fluetsch et al., Deep Learning Models Compared to Experimental Variability for the Prediction of CYP3A4 Time-Dependent Inhibition, Chem. Res. Toxicol. 37(4):549–560, 2024.](https://doi.org/10.1021/acs.chemrestox.3c00305)
+
+data: [410, p450-cyp1a2, NCGC, human cytochrome P450 1A2,](https://pubchem.ncbi.nlm.nih.gov/bioassay/410)
