@@ -28,10 +28,19 @@ def masked_loss(pred, y, task, mean, std):
     # Index BEFORE applying the loss: multiplying NaN losses by zero is not safe.
     if task == 'regression':
         return nn.functional.mse_loss(pred[mask], ((y - mean) / std)[mask])
+    elif task == "reg-and-classification":
+        y_tilde = (y-mean)/std
+        reg_loss = nn.functional.mse_loss(pred[:,:4][mask[:,:4]], y_tilde[:,:4][mask[:,:4]], reduction="sum")
+        class_loss = nn.functional.binary_cross_entropy_with_logits(pred[:,4:6][mask[:, 4:6]], y[:,4:6][mask[:, 4:6]], reduction="sum")
+        return (reg_loss + class_loss) / mask.sum()
     return nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask])
 
 
 def metrics(frame, predictions, targets, task):
+    if task == "reg-and-classification":
+        reg_metrics = metrics(frame, predictions[:, :4], targets=REG, task="regression")
+        class_metrics = metrics(frame, predictions[:, [4, 5]], CLS, task="classification")
+        return reg_metrics | class_metrics
     result = {}
     for j, target in enumerate(targets):
         y = frame[target].to_numpy(dtype=float)
@@ -71,7 +80,13 @@ def predict(model, loader, task, mean, std):
     out = []
     for batch in loader:
         p = model(batch)
-        p = p * std + mean if task == 'regression' else p.sigmoid()
+        if task == "regression":
+            p = p*std + mean
+        elif task == "reg-and-classification":
+            p = p*std + mean
+            p[:, [4,5]] = p[:, [4, 5]].sigmoid()
+        else:
+            p = p.sigmoid()
         out.append(p.float().cpu().numpy())
     values = np.concatenate(out)
     if not np.isfinite(values).all():
@@ -92,11 +107,17 @@ def train_torch(cfg, train, val, targets, task, data, out):
         mean = torch.tensor(train[targets].mean().to_numpy(), dtype=torch.float32, device=model.device)
         std = torch.tensor(train[targets].std(ddof=0).to_numpy(), dtype=torch.float32,
                            device=model.device).clamp_min(1e-6)
+    elif task == "reg-and-classification":
+        mean[0:4] = torch.tensor(train[REG].mean().to_numpy(), dtype=torch.float32, device=model.device)
+        std[0:4] = torch.tensor(train[REG].std(ddof=0).to_numpy(), dtype=torch.float32,
+                           device=model.device).clamp_min(1e-6)
+        mean[4], mean[5] = 0, 0
+        std[4], std[5] = 1,1    
     batch_size = cfg.train.batch_size
     train_loader = model.loader(train, targets, batch_size, shuffle=True)
     val_loader = model.loader(val, targets, batch_size)
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
-    best = float('inf')
+    best, best_class = float('inf'), float('inf')  # best represents regression if joint
     for epoch in range(1, cfg.train.epochs + 1):
         model.train()
         loss_sum, observed = 0., 0
@@ -116,10 +137,17 @@ def train_torch(cfg, train, val, targets, task, data, out):
             loss_sum += loss.item() * n
             observed += n
         score = metrics(val, predict(model, val_loader, task, mean, std), targets, task)
-        primary = score['macro_ST-RAE' if task == 'regression' else 'macro_MCC']
-        if primary is None:
+        if task == "regression":
+            selection = score["macro_ST-RAE"]
+        elif task == "classification":
+            selection = -score["macro_MCC"]
+        else:
+            selection = score["macro_ST-RAE"]
+            selection_class = -score["macro_MCC"]
+            
+
+        if selection is None:
             raise ValueError('Validation metric undefined; check endpoint coverage and split')
-        selection = primary if task == 'regression' else -primary
         record = {'epoch': epoch, 'train_loss': loss_sum / observed, **score}
         with (out / 'history.jsonl').open('a') as f:
             f.write(json.dumps(record) + '\n')
@@ -128,10 +156,24 @@ def train_torch(cfg, train, val, targets, task, data, out):
             best = selection
             torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,
                         'epoch': epoch, 'config': cfg_dict(cfg)}, out / 'best.pt')
+        if task == "reg-and-classification": 
+            if selection_class < best_class:
+                best_class = selection_class
+                torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,
+                        'epoch': epoch, 'config': cfg_dict(cfg)}, out / 'best_class.pt')
     saved = torch.load(out / 'best.pt', map_location=model.device, weights_only=True)
+    if task == "reg-and-classification":
+        saved_class = torch.load(out / 'best_class.pt', map_location=model.device, weights_only=True)
     model.load_state_dict(saved['model'])
     mean, std = saved['mean'], saved['std']
     print(f'Best epoch: {saved["epoch"]}', flush=True)
+    if task == "reg-and-classification":
+        print(f'Best epoch for classification: {saved_class["epoch"]}', flush=True)
+        model.load_state_dict(saved_class["model"])
+        score_class = metrics(val, predict(model, val_loader, task, mean, std), targets, task)
+        (out / 'validation_metrics_class.json').write_text(json.dumps(score_class, indent=2))
+        model.load_state_dict(saved["model"])
+
     return lambda frame: predict(model, model.loader(frame, targets, batch_size), task, mean, std)
 
 
@@ -141,7 +183,7 @@ def cfg_dict(cfg):
 
 @hydra.main(config_path='conf', config_name='config', version_base='1.3')
 def main(cfg):
-    if cfg.task not in ('regression', 'classification'):
+    if cfg.task not in ('regression', 'classification', "reg-and-classification"):
         raise ValueError(f'Unknown task {cfg.task!r}')
     out = Path(HydraConfig.get().runtime.output_dir)
     data = Path(cfg.data)
@@ -150,7 +192,13 @@ def main(cfg):
     torch.manual_seed(cfg.seed)
     torch.cuda.manual_seed_all(cfg.seed)
     task = cfg.task
-    targets = REG if task == 'regression' else CLS
+    if task=="regression":
+        targets = REG
+    elif task=="classification":
+        targets = CLS
+    else:
+        targets = [*REG, *CLS]
+    
     train_all = pd.read_csv(data / task / 'train.csv')
     val_all = pd.read_csv(data / task / 'val.csv')
     if cfg.extra_data=="surrogate":
@@ -180,7 +228,7 @@ def main(cfg):
     for t in targets:
         if not train[t].notna().any() or not val[t].notna().any():
             raise ValueError(f'Missing train/validation labels for {t}')
-        if task == 'classification':
+        if t in CLS:
             if not set(frame[t].dropna()).issubset({0, 1}):
                 raise ValueError(f'Nonbinary labels: {t}')
             if train[t].nunique() != 2 or val[t].nunique() != 2:
