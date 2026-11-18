@@ -1,0 +1,7 @@
+- model=atom_jepa
+- task=regression
+- seed=0
+- device=cuda
+- +commit_hash=202cd86
+- extra_data=true
+- train.epochs=20
