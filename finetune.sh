@@ -29,7 +29,7 @@ export MKL_NUM_THREADS=4
 # Keep Hugging Face cache consistent with the pre-download command in README.
 export HF_HOME="${HF_HOME:-$PWD/.hf_cache}"
 [[ -f "conf/model/$MODEL.yaml" ]] || { echo "Unknown MODEL=$MODEL" >&2; exit 2; }
-case "$TASK" in regression|classification) ;; *) echo "Invalid TASK=$TASK" >&2; exit 2;; esac
+case "$TASK" in regression|classification|reg-and-classification) ;; *) echo "Invalid TASK=$TASK" >&2; exit 2;; esac
 nvidia-smi
 python -c 'import torch; assert torch.cuda.is_available(), "CUDA-enabled PyTorch/GPU required"; print(torch.__version__, torch.version.cuda)'
 
