@@ -1,0 +1,5 @@
+- model=atom_jepa
+- task=reg-and-classification
+- seed=0
+- device=cuda
+- +commit_hash=f6504f2
