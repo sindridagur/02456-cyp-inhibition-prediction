@@ -6,7 +6,7 @@ defaults:
 model:
   name: chem_berta
   type: chem_berta
-  checkpoint: DeepChem/ChemBERTa-77M-MLM   # HF path, good to also test DeepChem/ChemBERTa-77M-MTR
+  checkpoint: DeepChem/ChemBERTa-77M-MTR   # HF path, good to also test DeepChem/ChemBERTa-77M-MLM
   freeze_encoder: false   # true trains only the readout head
   encoder_lr: 1.0e-5
   readout_lr: 1.0e-3
