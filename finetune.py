@@ -21,7 +21,7 @@ from models.gbm import LightGBMModel
 from prepare_data import REG, CLS
 
 
-def masked_loss(pred, y, task, mean, std):
+def masked_loss(pred, y, task, mean, std, weight_BCE):
     mask = torch.isfinite(y)
     if not mask.any():
         return None
@@ -31,9 +31,10 @@ def masked_loss(pred, y, task, mean, std):
     elif task == "reg-and-classification":
         y_tilde = (y-mean)/std
         reg_loss = nn.functional.mse_loss(pred[:,:4][mask[:,:4]], y_tilde[:,:4][mask[:,:4]], reduction="sum")
-        class_loss = nn.functional.binary_cross_entropy_with_logits(pred[:,4:6][mask[:, 4:6]], y[:,4:6][mask[:, 4:6]], reduction="sum")
+        class_loss = nn.functional.binary_cross_entropy_with_logits(pred[:,4:6][mask[:, 4:6]], y[:,4:6][mask[:, 4:6]], reduction="sum", pos_weight=weight_BCE.expand_as(y[:, 4:6])[mask[:,4:6]])
         return (reg_loss + class_loss) / mask.sum()
-    return nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask])
+    class_loss = nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask], reduction="sum", pos_weight=weight_BCE.expand_as(y)[mask])
+    return class_loss/mask.sum()
 
 
 def metrics(frame, predictions, targets, task):
@@ -102,6 +103,11 @@ def train_torch(cfg, train, val, targets, task, data, out):
     model.fit_preprocessing(train)  # Feature scaling etc. is fitted on the training split ONLY.
     mean = torch.zeros(len(targets), device=model.device)
     std = torch.ones_like(mean)
+    weight_BCE = torch.ones(len(CLS), device=model.device)
+    if cfg.weighted_BCE and cfg.weighted_BCE != "positive":
+        raise ValueError(f"Tried to pass cfg.weighted_BCE as {cfg.weighted_BCE} but it only allows 'positive'.")
+    if task=="regression" and cfg.weighted_BCE:
+        raise ValueError(f"Tried to pass cfg.weighted_BCE as {cfg.weighted_BCE} but it doesn't apply to regression.")
     if task == 'regression':
         # Fit scaling on the training fold ONLY, separately for each observed endpoint.
         mean = torch.tensor(train[targets].mean().to_numpy(), dtype=torch.float32, device=model.device)
@@ -112,7 +118,13 @@ def train_torch(cfg, train, val, targets, task, data, out):
         std[0:4] = torch.tensor(train[REG].std(ddof=0).to_numpy(), dtype=torch.float32,
                            device=model.device).clamp_min(1e-6)
         mean[4], mean[5] = 0, 0
-        std[4], std[5] = 1,1    
+        std[4], std[5] = 1,1
+        if cfg.weighted_BCE == "positive":
+            pos_class_rate = torch.tensor(train[CLS].mean().to_numpy(), dtype=torch.float32, device=model.device)
+            weight_BCE = (1-pos_class_rate)/pos_class_rate
+    elif task == "classification" and cfg.weighted_BCE == "positive":
+        pos_class_rate = torch.tensor(train[CLS].mean().to_numpy(), dtype=torch.float32, device=model.device)
+        weight_BCE = (1-pos_class_rate)/pos_class_rate
     batch_size = cfg.train.batch_size
     train_loader = model.loader(train, targets, batch_size, shuffle=True)
     val_loader = model.loader(val, targets, batch_size)
@@ -123,7 +135,7 @@ def train_torch(cfg, train, val, targets, task, data, out):
         loss_sum, observed = 0., 0
         for batch in train_loader:
             y = batch['y'].to(model.device)
-            loss = masked_loss(model(batch).float(), y, task, mean, std)
+            loss = masked_loss(model(batch).float(), y, task, mean, std, weight_BCE)
             if loss is None:
                 continue
             if not torch.isfinite(loss):
