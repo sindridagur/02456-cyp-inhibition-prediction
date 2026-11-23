@@ -21,19 +21,32 @@ from models.gbm import LightGBMModel
 from prepare_data import REG, CLS
 
 
-def masked_loss(pred, y, task, mean, std):
+def masked_loss(pred, y, task, mean, std, weight_BCE):
+    hinge_loss_bool = (y.shape[1] > pred.shape[1])
+    y_conf_low, y_conf_high = y[:, pred.shape[1]:pred.shape[1] + len(REG)], y[:, pred.shape[1] + len(REG):]
+    if hinge_loss_bool:
+        y_conf_low_std, y_conf_high_std = (y_conf_low - mean[:4])/std[:4], (y_conf_high - mean[:4])/std[:4]
+    y = y[:, :pred.shape[1]]
     mask = torch.isfinite(y)
     if not mask.any():
         return None
     # Index BEFORE applying the loss: multiplying NaN losses by zero is not safe.
     if task == 'regression':
+        if hinge_loss_bool:
+            loss = torch.sum(torch.clamp(y_conf_low_std[mask]-pred[mask], min=0) + torch.clamp(pred[mask] - y_conf_high_std[mask], min=0))
+            loss = loss/mask.sum()
+            return loss 
         return nn.functional.mse_loss(pred[mask], ((y - mean) / std)[mask])
     elif task == "reg-and-classification":
         y_tilde = (y-mean)/std
-        reg_loss = nn.functional.mse_loss(pred[:,:4][mask[:,:4]], y_tilde[:,:4][mask[:,:4]], reduction="sum")
-        class_loss = nn.functional.binary_cross_entropy_with_logits(pred[:,4:6][mask[:, 4:6]], y[:,4:6][mask[:, 4:6]], reduction="sum")
+        if hinge_loss_bool:
+            reg_loss = torch.sum(torch.clamp(y_conf_low_std[mask[:, :4]]-pred[:, :4][mask[:, :4]], min=0) + torch.clamp(pred[:, :4][mask[:, :4]] - y_conf_high_std[mask[:, :4]], min=0))
+        else:
+            reg_loss = nn.functional.mse_loss(pred[:, :4][mask[:, :4]], y_tilde[:, :4][mask[:, :4]], reduction = "sum")
+        class_loss = nn.functional.binary_cross_entropy_with_logits(pred[:,4:6][mask[:, 4:6]], y[:,4:6][mask[:, 4:6]], reduction="sum", pos_weight=weight_BCE.expand_as(y[:, 4:6])[mask[:,4:6]])
         return (reg_loss + class_loss) / mask.sum()
-    return nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask])
+    class_loss = nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask], reduction="sum", pos_weight=weight_BCE.expand_as(y)[mask])
+    return class_loss/mask.sum()
 
 
 def metrics(frame, predictions, targets, task):
@@ -102,6 +115,11 @@ def train_torch(cfg, train, val, targets, task, data, out):
     model.fit_preprocessing(train)  # Feature scaling etc. is fitted on the training split ONLY.
     mean = torch.zeros(len(targets), device=model.device)
     std = torch.ones_like(mean)
+    weight_BCE = torch.ones(len(CLS), device=model.device)
+    if cfg.weighted_BCE and cfg.weighted_BCE != "positive":
+        raise ValueError(f"Tried to pass cfg.weighted_BCE as {cfg.weighted_BCE} but it only allows 'positive'.")
+    if task=="regression" and cfg.weighted_BCE:
+        raise ValueError(f"Tried to pass cfg.weighted_BCE as {cfg.weighted_BCE} but it doesn't apply to regression.")
     if task == 'regression':
         # Fit scaling on the training fold ONLY, separately for each observed endpoint.
         mean = torch.tensor(train[targets].mean().to_numpy(), dtype=torch.float32, device=model.device)
@@ -112,10 +130,23 @@ def train_torch(cfg, train, val, targets, task, data, out):
         std[0:4] = torch.tensor(train[REG].std(ddof=0).to_numpy(), dtype=torch.float32,
                            device=model.device).clamp_min(1e-6)
         mean[4], mean[5] = 0, 0
-        std[4], std[5] = 1,1    
+        std[4], std[5] = 1,1
+        if cfg.weighted_BCE == "positive":
+            pos_class_rate = torch.tensor(train[CLS].mean().to_numpy(), dtype=torch.float32, device=model.device)
+            weight_BCE = (1-pos_class_rate)/pos_class_rate
+    elif task == "classification" and cfg.weighted_BCE == "positive":
+        pos_class_rate = torch.tensor(train[CLS].mean().to_numpy(), dtype=torch.float32, device=model.device)
+        weight_BCE = (1-pos_class_rate)/pos_class_rate
     batch_size = cfg.train.batch_size
-    train_loader = model.loader(train, targets, batch_size, shuffle=True)
-    val_loader = model.loader(val, targets, batch_size)
+    loader_columns = targets
+    if cfg.hinge_loss_training and task=="classification":
+        raise ValueError(f"Tried to make the loss on regression a hinge loss but task is {task}.")
+    if cfg.hinge_loss_training:
+        REG_conf_low = [f'{c}_pIC50_direct_inhibition_conf_low' for c in ['CYP1A2', 'CYP2C9', 'CYP2D6', 'CYP3A4']]
+        REG_conf_high = [f'{c}_pIC50_direct_inhibition_conf_high' for c in ['CYP1A2', 'CYP2C9', 'CYP2D6', 'CYP3A4']]
+        loader_columns = [*targets, *REG_conf_low, *REG_conf_high ]
+    train_loader = model.loader(train, loader_columns, batch_size, shuffle=True)
+    val_loader = model.loader(val, loader_columns, batch_size)
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best, best_class = float('inf'), float('inf')  # best represents regression if joint
     for epoch in range(1, cfg.train.epochs + 1):
@@ -123,7 +154,7 @@ def train_torch(cfg, train, val, targets, task, data, out):
         loss_sum, observed = 0., 0
         for batch in train_loader:
             y = batch['y'].to(model.device)
-            loss = masked_loss(model(batch).float(), y, task, mean, std)
+            loss = masked_loss(model(batch).float(), y, task, mean, std, weight_BCE)
             if loss is None:
                 continue
             if not torch.isfinite(loss):
