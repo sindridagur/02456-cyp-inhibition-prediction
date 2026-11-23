@@ -9,6 +9,8 @@ defaults:
 task: regression        # regression | classification
 data: data              # Output folder of prepare_data.py
 extra_data: null        # dial for extra data, could be "surrogate" or "pubchem"
+weighted_BCE: null        # 'positive' for positive weighting, it then weighs by each CYP positive class prevelence in classification
+hinge_loss_training: false    # Default is MSE but it is validated with the ST-RAE metric, setting this key to true makes the loss match that metric.
 seed: 42
 device: cuda
 
