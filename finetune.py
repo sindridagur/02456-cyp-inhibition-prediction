@@ -151,6 +151,8 @@ def train_torch(cfg, train, val, targets, task, data, out):
     best, best_class = float('inf'), float('inf')  # best represents regression if joint
     for epoch in range(1, cfg.train.epochs + 1):
         model.train()
+        if hasattr(model, "set_epoch"):
+            model.set_epoch(epoch)
         loss_sum, observed = 0., 0
         for batch in train_loader:
             y = batch['y'].to(model.device)

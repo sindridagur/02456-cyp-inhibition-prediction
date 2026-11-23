@@ -71,6 +71,14 @@ class ChemBertaModel(nn.Module):
                 {"params": list(self.encoder.parameters()), "lr": self.cfg.encoder_lr}
             )
         return groups
+    
+    def set_epoch(self, epoch):
+        if self.cfg.freeze_encoder:
+            return
+        if epoch <= self.cfg.no_warmup_epochs:
+            self.encoder.requires_grad_(False)
+        else: 
+            self.encoder.requires_grad_(True)
 
     def forward(self, batch):
         ids, masks = batch["ids"].to(self.device), batch["mask"].to(self.device)

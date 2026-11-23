@@ -1,0 +1,21 @@
+# @package _global_
+# ChemBERTa dual version, using both MTR and MLM
+defaults:
+  - override /readout: mlp
+
+model:
+  name: chem_berta_dual
+  type: chem_berta_dual
+  checkpoint_mtr: DeepChem/ChemBERTa-77M-MTR
+  checkpoint_mlm: DeepChem/ChemBERTa-77M-MLM
+  freeze_encoder: false  
+  encoder_lr: 1.0e-5
+  readout_lr: 1.0e-3
+  pooling: masked_mean   
+  no_warmup_epochs: 0
+
+train:
+  epochs: 20
+  batch_size: 8
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
