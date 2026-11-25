@@ -1,0 +1,6 @@
+- model=chem_berta
+- task=regression
+- seed=0
+- device=cuda
+- +commit_hash=e9b6897
+- model.no_warmup_epochs=5

@@ -1,0 +1,5 @@
+- model=chem_berta
+- task=classification
+- seed=44
+- device=cuda
+- +commit_hash=7994d85

@@ -1,0 +1,5 @@
+- model=chem_berta_dual
+- task=regression
+- seed=0
+- device=cuda
+- +commit_hash=e9b6897
