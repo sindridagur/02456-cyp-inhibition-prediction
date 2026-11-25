@@ -1,0 +1,7 @@
+- model=morgan_rdkit_mlp
+- task=regression
+- seed=42
+- device=cuda
+- +commit_hash=7994d85
+- model.readout_lr=1e-3
+- train.batch_size=256
