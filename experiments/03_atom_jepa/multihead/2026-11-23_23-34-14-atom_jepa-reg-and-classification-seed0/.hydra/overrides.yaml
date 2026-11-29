@@ -1,0 +1,7 @@
+- model=atom_jepa
+- task=reg-and-classification
+- seed=0
+- device=cuda
+- +commit_hash=a7ee2fa
+- weighted_BCE=positive
+- hinge_loss_training=true
