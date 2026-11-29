@@ -1,0 +1,6 @@
+- model=atom_jepa
+- task=regression
+- seed=0
+- device=cuda
+- +commit_hash=a7ee2fa
+- hinge_loss_training=true
