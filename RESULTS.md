@@ -23,8 +23,6 @@ A place to store overview of the results, only models that could go in the repor
 | 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, freeze encoder for 5 epochs, V100 | 0 | Macro ST-RAE 0.6923 | 1 | Unfrozen at epoch 6 of 20. |
 | 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, freeze encoder for 10 epochs, V100 | 0 | Macro ST-RAE 0.6977 | 1 | Unfrozen at epoch 11 of 20. |
 
-The four initial-freezing runs used uncommitted changes based on `c35b6aa`.
-
 
 ### Additional training data
 | Date | Who ran | Commit hash | Task | Model / settings | Seed(s) | Val score (if multiple runs then range) | #Runs | Comment |
