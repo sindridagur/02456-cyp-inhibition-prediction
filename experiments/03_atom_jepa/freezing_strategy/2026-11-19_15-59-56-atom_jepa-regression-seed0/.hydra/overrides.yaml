@@ -1,0 +1,8 @@
+- model=atom_jepa
+- task=regression
+- seed=0
+- device=cuda
+- +commit_hash=c35b6aa-dirty
+- model.freeze_encoder=false
+- model.freeze_encoder_epochs=5
+- model.encoder_lr=1e-5
