@@ -1,0 +1,7 @@
+- model=chem_berta
+- task=regression
+- seed=0
+- device=cuda
+- +commit_hash=e51f534
+- train.epochs=60
+- model.no_warmup_epochs=10
