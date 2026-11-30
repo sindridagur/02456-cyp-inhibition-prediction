@@ -28,17 +28,41 @@ class AtomJEPAModel(nn.Module):
         self.cfg, self.folder = cfg, data_dir / 'conformers'
         self.encoder = AtomJEPA.from_pretrained(cfg.checkpoint, device=device,
                                                 precision=cfg.precision, cuequivariance=False)
-        self.encoder.set_grad_checkpointing(not cfg.freeze_encoder)
-        self.encoder.requires_grad_(not cfg.freeze_encoder)
+        # Code added to initially freeze the encoder for some amount of epochs, if specified in the config.
+        # How many epochs to freeze, if not set, set to 0 (no freezing)
+        self.freeze_epochs = cfg.get('freeze_encoder_epochs', 0)
+        # Error if freeze_epochs is negative
+        if self.freeze_epochs < 0:
+            raise ValueError("freeze_encoder_epochs must be >= 0.")
+        self._encoder_frozen = None
+        self.update_encoder_freeze_state(1)
         self.readout = build_readout(readout, self.encoder.embedding_dim, n_targets).to(self.encoder.device)
 
     @property
     def device(self):
         return self.encoder.device
 
+    # Method added to set the encoder freeze state for each epoch
+    def update_encoder_freeze_state(self, epoch):
+        # Set the encoder freeze state if we have a fully frozen encoder or if we are in the freezing stage (epoch <= freeze_epochs)
+        freeze_for_whole_run = self.cfg.freeze_encoder
+        in_freezing_stage = epoch <= self.freeze_epochs
+        frozen = freeze_for_whole_run or in_freezing_stage
+
+        # If the frozen state is the same, do nothing
+        if frozen == self._encoder_frozen:
+            return
+        # Methods moved here to set the encoder freeze state, so that it can be called from the training loop in finetune.py
+        self.encoder.requires_grad_(not frozen)
+        self.encoder.set_grad_checkpointing(not frozen)
+        self._encoder_frozen = frozen
+        if frozen:
+            self.encoder.eval()
+
     def train(self, mode=True):
         super().train(mode)
-        if self.cfg.freeze_encoder:
+        # Check if the encoder is currently frozen
+        if self._encoder_frozen:
             self.encoder.eval()
         return self
 

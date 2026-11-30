@@ -18,6 +18,10 @@ A place to store overview of the results, only models that could go in the repor
 | 2026-11-18 | Hinrik | `0efcae6` | Task 3: Regression | Atom-JEPA, fully frozen encoder, V100 | 0 | Macro ST-RAE 0.7719 | 1 | Initial comparison of fine-tuning settings using seed 0. |
 | 2026-11-18 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, encoder LR `3e-6`, V100 | 0 | Macro MCC 0.2895 | 1 | Initial comparison of fine-tuning settings using seed 0. |
 | 2026-11-18 | Hinrik | `0efcae6` | Task 3: Regression | Atom-JEPA, encoder LR `3e-6`, V100 | 0 | Macro ST-RAE 0.7106 | 1 | Initial comparison of fine-tuning settings using seed 0. |
+| 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Classification | Atom-JEPA, freeze encoder for 5 epochs, V100 | 0 | Macro MCC 0.2620 | 1 | Unfrozen at epoch 6 of 20. |
+| 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Classification | Atom-JEPA, freeze encoder for 10 epochs, V100 | 0 | Macro MCC 0.2538 | 1 | Unfrozen at epoch 11 of 20. |
+| 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, freeze encoder for 5 epochs, V100 | 0 | Macro ST-RAE 0.6923 | 1 | Unfrozen at epoch 6 of 20. |
+| 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, freeze encoder for 10 epochs, V100 | 0 | Macro ST-RAE 0.6977 | 1 | Unfrozen at epoch 11 of 20. |
 
 
 ### Additional training data
