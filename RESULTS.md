@@ -16,13 +16,23 @@ A place to store overview of the results, only models that could go in the repor
 |------|-----|--------|------|------------------|-------|-----------|------|------|
 | 2026-11-18 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, fully frozen encoder, V100 | 0 | Macro MCC 0.1626 | 1 | Initial comparison of fine-tuning settings using seed 0. |
 | 2026-11-18 | Hinrik | `0efcae6` | Task 3: Regression | Atom-JEPA, fully frozen encoder, V100 | 0 | Macro ST-RAE 0.7719 | 1 | Initial comparison of fine-tuning settings using seed 0. |
-| 2026-11-18 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, encoder LR `3e-6`, V100 | 0 | Macro MCC 0.2895 | 1 | Initial comparison of fine-tuning settings using seed 0. |
-| 2026-11-18 | Hinrik | `0efcae6` | Task 3: Regression | Atom-JEPA, encoder LR `3e-6`, V100 | 0 | Macro ST-RAE 0.7106 | 1 | Initial comparison of fine-tuning settings using seed 0. |
 | 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Classification | Atom-JEPA, freeze encoder for 5 epochs, V100 | 0 | Macro MCC 0.2620 | 1 | Unfrozen at epoch 6 of 20. |
 | 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Classification | Atom-JEPA, freeze encoder for 10 epochs, V100 | 0 | Macro MCC 0.2538 | 1 | Unfrozen at epoch 11 of 20. |
 | 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, freeze encoder for 5 epochs, V100 | 0 | Macro ST-RAE 0.6923 | 1 | Unfrozen at epoch 6 of 20. |
 | 2026-11-19 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, freeze encoder for 10 epochs, V100 | 0 | Macro ST-RAE 0.6977 | 1 | Unfrozen at epoch 11 of 20. |
 
+### Encoder learning rate
+| Date | Who ran | Commit hash | Task | Model / settings | Seed(s) | Val score (if multiple runs then range) | #Runs | Comment |
+|------|-----|--------|------|------------------|-------|-----------|------|------|
+| 2026-11-18 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, encoder LR `3e-6`, V100 | 0 | Macro MCC 0.2895 | 1 | Initial comparison of fine-tuning settings using seed 0. |
+| 2026-11-18 | Hinrik | `0efcae6` | Task 3: Regression | Atom-JEPA, encoder LR `3e-6`, V100 | 0 | Macro ST-RAE 0.7106 | 1 | Initial comparison of fine-tuning settings using seed 0. |
+| 2026-11-18 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, encoder LR `5.5e-6`, V100 | 0 | Macro MCC 0.3129 | 1 | Exploring an intermediate LR on seed 0. |
+| 2026-11-18 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, encoder LR `3e-6`, V100 | 42–44 | Macro MCC mean 0.2916 (range 0.2622–0.3261) | 3 | Follow-up on the seed-0 LR sweep. |
+| 2026-11-19 | Hinrik | `0efcae6` | Task 3: Classification | Atom-JEPA, encoder LR `5.5e-6`, V100 | 42–44 | Macro MCC mean 0.2815 (range 0.2665–0.2892) | 3 | Follow-up on the seed-0 LR sweep. |
+| 2026-11-30 | Hinrik | `c35b6aa` | Task 3: Classification | Atom-JEPA, encoder LR `3e-5`, V100 | 0 | Macro MCC 0.2469 | 1 | Exploring higher LR on seed 0. |
+| 2026-11-30 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, encoder LR `3e-5`, V100 | 0 | Macro ST-RAE 0.6852 | 1 | Exploring a higher LR on seed 0. |
+| 2026-11-30 | Hinrik | `c35b6aa` | Task 3: Regression | Atom-JEPA, encoder LR `3e-5`, V100 | 42–44 | Macro ST-RAE mean 0.7036 (range 0.6954-0.7136) | 3 | Follow-up on the seed-0 LR exploration.|
+| 2026-12-01 | Hinrik | `0efcae6` | Task 3: Regression | Atom-JEPA, encoder LR `5.5e-6`, V100 | 0 | Macro ST-RAE 0.7008 | 1 | Exploring an intermediate LR on seed 0. |
 
 ### Additional training data
 | Date | Who ran | Commit hash | Task | Model / settings | Seed(s) | Val score (if multiple runs then range) | #Runs | Comment |
