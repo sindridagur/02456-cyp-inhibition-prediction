@@ -1,0 +1,27 @@
+task: classification
+data: data
+extra_data: null
+weighted_BCE: null
+hinge_loss_training: false
+seed: 45
+device: cuda
+readout:
+  type: mlp
+  hidden_dim: 512
+  num_layers: 3
+  dropout: 0.1
+model:
+  name: chem_berta
+  type: chem_berta
+  checkpoint: DeepChem/ChemBERTa-77M-MTR
+  freeze_encoder: false
+  encoder_lr: 1.0e-05
+  readout_lr: 0.001
+  pooling: masked_mean
+  no_warmup_epochs: 0
+train:
+  epochs: 60
+  batch_size: 8
+  weight_decay: 0.0001
+  grad_clip: 1.0
+commit_hash: e51f534

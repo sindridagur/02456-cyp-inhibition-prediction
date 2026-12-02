@@ -11,6 +11,7 @@ model:
   encoder_lr: 1.0e-5
   readout_lr: 1.0e-3
   pooling: masked_mean   # masked_mean or first_token, could be extended
+  no_warmup_epochs: 0
 
 train:
   epochs: 20

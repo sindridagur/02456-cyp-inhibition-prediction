@@ -6,5 +6,6 @@ The LightGBM baseline (models/gbm.py, model.type=lightgbm) is handled separately
 from models.atom_jepa import AtomJEPAModel
 from models.baselines import FeatureModel
 from models.chem_berta import ChemBertaModel
+from models.chem_berta_dual import ChemBertaDualModel
 
-MODELS = {'atom_jepa': AtomJEPAModel, 'features': FeatureModel, "chem_berta": ChemBertaModel}
+MODELS = {'atom_jepa': AtomJEPAModel, 'features': FeatureModel, "chem_berta": ChemBertaModel, "chem_berta_dual": ChemBertaDualModel}

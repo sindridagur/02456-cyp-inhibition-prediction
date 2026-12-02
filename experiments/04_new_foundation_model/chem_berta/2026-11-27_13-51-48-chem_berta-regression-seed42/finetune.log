@@ -1,0 +1,13 @@
+[2026-11-27 13:51:49,677][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+[2026-11-27 13:51:49,802][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR "HTTP/1.1 200 OK"
+[2026-11-27 13:51:50,073][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+[2026-11-27 13:51:50,195][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+[2026-11-27 13:51:50,720][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR "HTTP/1.1 200 OK"
+[2026-11-27 13:51:53,641][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/DeepChem/ChemBERTa-77M-MTR/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+[2026-11-27 13:51:53,642][huggingface_hub.utils._http][WARNING] - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[2026-11-27 13:51:53,848][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR "HTTP/1.1 200 OK"
+[2026-11-27 13:51:54,266][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR/commits/main "HTTP/1.1 200 OK"
+[2026-11-27 13:51:54,639][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR/discussions?p=0 "HTTP/1.1 200 OK"
+[2026-11-27 13:51:54,806][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MTR/commits/refs%2Fpr%2F3 "HTTP/1.1 200 OK"
+[2026-11-27 13:51:54,924][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/DeepChem/ChemBERTa-77M-MTR/resolve/refs%2Fpr%2F3/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+[2026-11-27 13:51:55,048][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/DeepChem/ChemBERTa-77M-MTR/resolve/refs%2Fpr%2F3/model.safetensors "HTTP/1.1 302 Found"
