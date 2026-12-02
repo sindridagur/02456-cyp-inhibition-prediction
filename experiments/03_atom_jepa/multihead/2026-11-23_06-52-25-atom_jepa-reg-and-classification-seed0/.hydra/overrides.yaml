@@ -1,0 +1,10 @@
+- model=atom_jepa
+- task=reg-and-classification
+- seed=0
+- device=cuda
+- +commit_hash=15793e6
+- train.batch_size=32
+- train.weight_decay=0.1
+- train.grad_clip=100
+- model.encoder_lr=5e-5
+- model.readout_lr=5e-4

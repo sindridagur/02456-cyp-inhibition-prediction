@@ -1,0 +1,7 @@
+- model=atom_jepa
+- task=classification
+- seed=42
+- device=cuda
+- +commit_hash=0efcae6
+- model.freeze_encoder=false
+- model.encoder_lr=5.5e-6

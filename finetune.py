@@ -150,6 +150,9 @@ def train_torch(cfg, train, val, targets, task, data, out):
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best, best_class = float('inf'), float('inf')  # best represents regression if joint
     for epoch in range(1, cfg.train.epochs + 1):
+        # If the model has the method update_encoder_freeze_state, use to set the encoder freeze state for this epoch.
+        if hasattr(model, "update_encoder_freeze_state"):
+            model.update_encoder_freeze_state(epoch)
         model.train()
         if hasattr(model, "set_epoch"):
             model.set_epoch(epoch)

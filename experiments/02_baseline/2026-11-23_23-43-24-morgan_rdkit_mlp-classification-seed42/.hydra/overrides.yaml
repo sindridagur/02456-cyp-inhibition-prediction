@@ -1,0 +1,7 @@
+- model=morgan_rdkit_mlp
+- task=classification
+- seed=42
+- device=cuda
+- +commit_hash=7994d85
+- readout.dropout=0.1
+- train.weight_decay=1.0
