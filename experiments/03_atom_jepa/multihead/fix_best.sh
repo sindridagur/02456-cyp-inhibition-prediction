@@ -10,7 +10,7 @@
 #BSUB -e outputs/cyp_fix_joint_class_%J.err
 set -euo pipefail
 
-
+RUN_FOLDER="${RUN_FOLDER:-runs/reg-and-classification/atom_jepa/2026-11-30_11-02-29-atom_jepa-reg-and-classification-seed42}"
 # Submit from the starter directory. Set up this venv BEFORE submitting.
 cd "${LS_SUBCWD:?Submit using bsub from the starter directory}"
 source "${CYP_VENV:-$PWD/.venv}/bin/activate"
@@ -23,4 +23,4 @@ nvidia-smi
 python -c 'import torch; assert torch.cuda.is_available(), "CUDA-enabled PyTorch/GPU required"; print(torch.__version__, torch.version.cuda)'
 
 
-python -u -m experiments.03_atom_jepa.multihead.fix_best
+python -u -m experiments.03_atom_jepa.multihead.fix_best --run-folder "$RUN_FOLDER"
