@@ -57,3 +57,10 @@ A place to store overview of the results, only models that could go in the repor
 | Date | Who ran | Commit hash | Task | Model / settings | Seed(s) | Val score (if multiple runs then range) | #Runs | Comment |
 |------|-----|--------|------|------------------|-------|-----------|------|------|
 | 2026-11-30 | Sindri | `4240b76` | Task 3: Regression and classification | Atom-JEPA, multitask learning, encoder learning rate 3e-6, 40 epochs, V100 | 42-44 | Macro ST-RAE 0.7008-0.7171, Macro MCC 0.3021-0.3534 | 3 | ST-RAE mean: 0.7102, MCC mean: 0.3304 |
+
+
+### Ensemble
+| Date | Who ran | Commit hash | Task | Model / settings | Seed(s) | Val score (if multiple runs then range) | #Runs | Comment |
+|------|-----|--------|------|------------------|-------|-----------|------|------|
+| 2026-12-03 | Sindri | `2dbe3a5` | Task 6: Regression | Regression ensemble  | 42 | Macro ST-RAE 0.6519| 1 | Seems best reg. Ensemble is average over the best model picked for the baseline, Atom-JEPA and ChemBerta-2 |
+| 2026-12-03 | Sindri | `2dbe3a5` | Task 6: Classification  | Classification ensemble  | 42 | Macro MCC 0.3608| 1 | Seems best class. Ensemble is average over the best model picked for the baseline, Atom-JEPA and ChemBerta-2 |
