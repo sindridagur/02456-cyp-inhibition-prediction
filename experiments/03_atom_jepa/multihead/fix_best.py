@@ -4,9 +4,11 @@ import argparse
 import json
 from pathlib import Path
 
+import pandas as pd
 import torch
 from omegaconf import OmegaConf
 
+from finetune import metrics, predict
 from models import MODELS
 
 
@@ -34,6 +36,20 @@ def main():
     )
     model.load_state_dict(saved_class["model"])
     print(f"Best epoch saved: {saved_class['epoch']}")
+
+    val_all = pd.read_csv("data/reg-and-classification/val.csv")
+    val = val_all[val_all[conf.targets].notna().any(axis=1)].copy()
+
+    pred = predict(
+        model,
+        model.loader(val, conf.targets, conf.train.batch_size),
+        conf.task,
+        saved_class["mean"],
+        saved_class["std"],
+    )
+
+    metrics_class = metrics(val, pred, conf.targets, conf.task)
+    print(metrics_class["macro_MCC"])
 
 
 if __name__ == "__main__":
