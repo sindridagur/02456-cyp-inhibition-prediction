@@ -11,9 +11,13 @@ data: data              # Output folder of prepare_data.py
 extra_data: null        # dial for extra data, could be "surrogate" or "pubchem"
 weighted_BCE: null        # 'positive' for positive weighting, it then weighs by each CYP positive class prevelence in classification
 hinge_loss_training: false    # Default is MSE but it is validated with the ST-RAE metric, setting this key to true makes the loss match that metric.
+regression_loss: mse #if changed to mae, then regression loss is changed other wise it is mse
 seed: 42
 device: cuda
 
+train:
+  class_loss_weight: 1.0
+  
 hydra:
   run:
     dir: runs/${task}/${model.name}/${now:%Y-%m-%d_%H-%M-%S}-${model.name}-${task}-seed${seed}
