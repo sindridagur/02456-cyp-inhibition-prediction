@@ -1,0 +1,79 @@
+{
+  "members": [
+    "experiments/02_baseline/2026-11-30_15-07-50-morgan_rdkit_mlp-classification-seed42",
+    "experiments/03_atom_jepa/combination/2026-11-30_11-02-29-atom_jepa-reg-and-classification-seed42",
+    "experiments/04_new_foundation_model/chem_berta/Final_classification/2026-12-02_21-18-04-chem_berta-reg-and-classification-seed42"
+  ],
+  "member_metrics": [
+    {
+      "CYP2D6_is_TDI": {
+        "MCC": 0.09343247305536695,
+        "AUROC": 0.5348219032429559,
+        "AP": 0.3069526069088459,
+        "n": 222,
+        "positive_fraction": 0.25675675675675674
+      },
+      "CYP3A4_is_TDI": {
+        "MCC": 0.24079505906050053,
+        "AUROC": 0.7185075469036535,
+        "AP": 0.37417204212443783,
+        "n": 536,
+        "positive_fraction": 0.22201492537313433
+      },
+      "macro_MCC": 0.16711376605793374
+    },
+    {
+      "CYP2D6_is_TDI": {
+        "MCC": -0.014211267733572461,
+        "AUROC": 0.5492822966507176,
+        "AP": 0.27658705159358843,
+        "n": 222,
+        "positive_fraction": 0.25675675675675674
+      },
+      "CYP3A4_is_TDI": {
+        "MCC": 0.3318562620433561,
+        "AUROC": 0.7902988533542914,
+        "AP": 0.4682878134304768,
+        "n": 536,
+        "positive_fraction": 0.22201492537313433
+      },
+      "macro_MCC": 0.15882249715489183
+    },
+    {
+      "CYP2D6_is_TDI": {
+        "MCC": -0.02251985103663806,
+        "AUROC": 0.5264221158958001,
+        "AP": 0.31350117253549253,
+        "n": 222,
+        "positive_fraction": 0.25675675675675674
+      },
+      "CYP3A4_is_TDI": {
+        "MCC": 0.4561335846833078,
+        "AUROC": 0.8304616810753078,
+        "AP": 0.5615082476668423,
+        "n": 536,
+        "positive_fraction": 0.22201492537313433
+      },
+      "macro_MCC": 0.21680686682333486
+    }
+  ],
+  "combination": "mean",
+  "ensemble_metrics": {
+    "CYP2D6_is_TDI": {
+      "MCC": 0.02219389434531017,
+      "AUROC": 0.5525784157363105,
+      "AP": 0.2990033079883829,
+      "n": 222,
+      "positive_fraction": 0.25675675675675674
+    },
+    "CYP3A4_is_TDI": {
+      "MCC": 0.38359384003364627,
+      "AUROC": 0.8081131733268848,
+      "AP": 0.5120300378473034,
+      "n": 536,
+      "positive_fraction": 0.22201492537313433
+    },
+    "macro_MCC": 0.20289386718947822
+  },
+  "split": "Test"
+}
