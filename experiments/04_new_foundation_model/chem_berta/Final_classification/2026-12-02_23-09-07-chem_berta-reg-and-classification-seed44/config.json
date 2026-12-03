@@ -1,0 +1,86 @@
+{
+  "task": "reg-and-classification",
+  "data": "data",
+  "extra_data": null,
+  "weighted_BCE": "positive",
+  "hinge_loss_training": false,
+  "regression_loss": "mse",
+  "seed": 44,
+  "device": "cuda",
+  "train": {
+    "class_loss_weight": 1.0,
+    "epochs": 40,
+    "batch_size": 64,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0
+  },
+  "readout": {
+    "type": "mlp",
+    "hidden_dim": 512,
+    "num_layers": 3,
+    "dropout": 0.1
+  },
+  "model": {
+    "name": "chem_berta",
+    "type": "chem_berta",
+    "checkpoint": "DeepChem/ChemBERTa-77M-MTR",
+    "freeze_encoder": false,
+    "encoder_lr": 2e-05,
+    "readout_lr": 0.0003,
+    "pooling": "first_token"
+  },
+  "commit_hash": "5773af4-dirty",
+  "targets": [
+    "CYP1A2_pIC50_direct_inhibition",
+    "CYP2C9_pIC50_direct_inhibition",
+    "CYP2D6_pIC50_direct_inhibition",
+    "CYP3A4_pIC50_direct_inhibition",
+    "CYP2D6_is_TDI",
+    "CYP3A4_is_TDI"
+  ],
+  "output_dir": "/zhome/a9/3/223045/02456-cyp-inhibition-prediction/runs/reg-and-classification/chem_berta/2026-12-02_23-09-07-chem_berta-reg-and-classification-seed44",
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "atom-jepa": "0.3.0",
+    "rdkit": "2026.9.2",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "hydra-core": "1.3.2",
+    "descriptastorus": "2.8.0",
+    "lightgbm": "4.6.0"
+  },
+  "preparation": {
+    "config": {
+      "data_revision": "146282d2ce1532f1803679a834a9bec9dac1e482",
+      "seed": 42,
+      "val_fraction": 0.15,
+      "test_fraction": 0.15,
+      "limit": null,
+      "rdkit": "2026.09.2",
+      "protocol": "atom-jepa-0.3.0"
+    },
+    "sha256": {
+      "cyp-challenge-TRAIN_inhibition.csv": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+      "cyp-challenge-TRAIN_TDI.csv": "b458f599a792412292664386e8f18adc5d4a4129d6bd212ae80a60fb9b96bb60"
+    },
+    "counts": {
+      "regression": {
+        "train": 3415,
+        "test": 762,
+        "val": 728
+      },
+      "classification": {
+        "train": 3382,
+        "test": 723,
+        "val": 715
+      }
+    },
+    "failed_conformers": 2
+  },
+  "split_sha256": {
+    "train": "a9854be67149737d53bc70bcd68f786561dfd46d819b7df66bc539dd42100adf",
+    "val": "6cb580649cf746aa821756ecb5952a10047e10a15aaaca3a5c7496671ac75ea7",
+    "test": "e3586e92ede7e39d1d6dd975e88e557bc7623d5dc542459be681a120bb376b7d"
+  }
+}
