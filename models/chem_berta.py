@@ -85,8 +85,14 @@ class ChemBertaModel(nn.Module):
         elif self.cfg.pooling == "first_token":
             first_index = last_hidden_state[:, 0, :]
             readout_input = first_index
+        elif self.cfg.pooling == "masked_max":
+            masks = masks.unsqueeze(-1).bool()
+            masked_max = (
+                last_hidden_state.masked_fill(~masks, float("-inf"))
+            ).max(dim=1).values
+            readout_input = masked_max
         else:
             raise ValueError(
-                f"cfg.pooling has to be masked_mean or first_token but is {self.cfg.pooling}"
+                f"cfg.pooling has to be masked_mean or first_token or masked_max but is {self.cfg.pooling}"
             )
         return self.readout(readout_input)

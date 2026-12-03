@@ -21,7 +21,7 @@ from models.gbm import LightGBMModel
 from prepare_data import REG, CLS
 
 
-def masked_loss(pred, y, task, mean, std, weight_BCE):
+def masked_loss(pred, y, task, mean, std, weight_BCE, class_loss_weight=1.0, regression_loss="mse"):
     hinge_loss_bool = (y.shape[1] > pred.shape[1])
     y_conf_low, y_conf_high = y[:, pred.shape[1]:pred.shape[1] + len(REG)], y[:, pred.shape[1] + len(REG):]
     if hinge_loss_bool:
@@ -36,6 +36,9 @@ def masked_loss(pred, y, task, mean, std, weight_BCE):
             loss = torch.sum(torch.clamp(y_conf_low_std[mask]-pred[mask], min=0) + torch.clamp(pred[mask] - y_conf_high_std[mask], min=0))
             loss = loss/mask.sum()
             return loss 
+        elif regression_loss == "mae":
+            loss = nn.functional.l1_loss(pred[mask], ((y - mean) / std)[mask])
+            return loss
         return nn.functional.mse_loss(pred[mask], ((y - mean) / std)[mask])
     elif task == "reg-and-classification":
         y_tilde = (y-mean)/std
@@ -44,7 +47,7 @@ def masked_loss(pred, y, task, mean, std, weight_BCE):
         else:
             reg_loss = nn.functional.mse_loss(pred[:, :4][mask[:, :4]], y_tilde[:, :4][mask[:, :4]], reduction = "sum")
         class_loss = nn.functional.binary_cross_entropy_with_logits(pred[:,4:6][mask[:, 4:6]], y[:,4:6][mask[:, 4:6]], reduction="sum", pos_weight=weight_BCE.expand_as(y[:, 4:6])[mask[:,4:6]])
-        return (reg_loss + class_loss) / mask.sum()
+        return (reg_loss + class_loss_weight * class_loss) / mask.sum()
     class_loss = nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask], reduction="sum", pos_weight=weight_BCE.expand_as(y)[mask])
     return class_loss/mask.sum()
 
@@ -154,7 +157,7 @@ def train_torch(cfg, train, val, targets, task, data, out):
         loss_sum, observed = 0., 0
         for batch in train_loader:
             y = batch['y'].to(model.device)
-            loss = masked_loss(model(batch).float(), y, task, mean, std, weight_BCE)
+            loss = masked_loss(model(batch).float(), y, task, mean, std, weight_BCE, class_loss_weight=cfg.train.get("class_loss_weight", 1.0), regression_loss=cfg.get("regression_loss", "mse"))
             if loss is None:
                 continue
             if not torch.isfinite(loss):
