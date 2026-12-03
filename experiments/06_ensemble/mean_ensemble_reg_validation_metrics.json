@@ -1,0 +1,119 @@
+{
+  "members": [
+    "experiments/02_baseline/2026-11-23_22-46-17-morgan_rdkit_mlp-regression-seed42",
+    "experiments/03_atom_jepa/atom_jepa_base/2026-11-17_23-17-50-atom_jepa-regression-seed42",
+    "experiments/04_new_foundation_model/chem_berta/Final_regression/2026-12-02_21-04-33-chem_berta-regression-seed42"
+  ],
+  "member_metrics": [
+    {
+      "CYP1A2_pIC50_direct_inhibition": {
+        "MAE": 0.7254249456714286,
+        "R2": 0.1687578403839779,
+        "ST-RAE": 0.8505003649718312,
+        "n": 210
+      },
+      "CYP2C9_pIC50_direct_inhibition": {
+        "MAE": 0.5100658151818181,
+        "R2": 0.3961751036346819,
+        "ST-RAE": 0.6153424132786378,
+        "n": 209
+      },
+      "CYP2D6_pIC50_direct_inhibition": {
+        "MAE": 0.6455622498000001,
+        "R2": 0.13795411585895234,
+        "ST-RAE": 0.9463330188545673,
+        "n": 230
+      },
+      "CYP3A4_pIC50_direct_inhibition": {
+        "MAE": 0.5658381157181009,
+        "R2": 0.5627975752921317,
+        "ST-RAE": 0.45907605306083193,
+        "n": 337
+      },
+      "macro_ST-RAE": 0.7178129625414671
+    },
+    {
+      "CYP1A2_pIC50_direct_inhibition": {
+        "MAE": 0.724622676547619,
+        "R2": 0.14356138653036132,
+        "ST-RAE": 0.8543583419162801,
+        "n": 210
+      },
+      "CYP2C9_pIC50_direct_inhibition": {
+        "MAE": 0.4489660222535885,
+        "R2": 0.5188027957540822,
+        "ST-RAE": 0.5349736173492644,
+        "n": 209
+      },
+      "CYP2D6_pIC50_direct_inhibition": {
+        "MAE": 0.6159817332086956,
+        "R2": 0.14380123106912013,
+        "ST-RAE": 0.8852842545747088,
+        "n": 230
+      },
+      "CYP3A4_pIC50_direct_inhibition": {
+        "MAE": 0.5227707427982196,
+        "R2": 0.5740642518939547,
+        "ST-RAE": 0.4520574021856576,
+        "n": 337
+      },
+      "macro_ST-RAE": 0.6816684040064778
+    },
+    {
+      "CYP1A2_pIC50_direct_inhibition": {
+        "MAE": 0.7171644651952381,
+        "R2": 0.18718034713927978,
+        "ST-RAE": 0.8352086344705073,
+        "n": 210
+      },
+      "CYP2C9_pIC50_direct_inhibition": {
+        "MAE": 0.46916131222488033,
+        "R2": 0.4839084062929162,
+        "ST-RAE": 0.5428687873830157,
+        "n": 209
+      },
+      "CYP2D6_pIC50_direct_inhibition": {
+        "MAE": 0.6332988615652174,
+        "R2": 0.1254983831556008,
+        "ST-RAE": 0.926061936100327,
+        "n": 230
+      },
+      "CYP3A4_pIC50_direct_inhibition": {
+        "MAE": 0.5963739682759645,
+        "R2": 0.4897790378164447,
+        "ST-RAE": 0.5118102512379871,
+        "n": 337
+      },
+      "macro_ST-RAE": 0.7039874022979592
+    }
+  ],
+  "combination": "mean",
+  "ensemble_metrics": {
+    "CYP1A2_pIC50_direct_inhibition": {
+      "MAE": 0.7052787844746032,
+      "R2": 0.19635368070573456,
+      "ST-RAE": 0.8138635607344574,
+      "n": 210
+    },
+    "CYP2C9_pIC50_direct_inhibition": {
+      "MAE": 0.45102404115948963,
+      "R2": 0.5212238743385413,
+      "ST-RAE": 0.4986267180368506,
+      "n": 209
+    },
+    "CYP2D6_pIC50_direct_inhibition": {
+      "MAE": 0.6154338302666666,
+      "R2": 0.15973845223785121,
+      "ST-RAE": 0.8878545758604296,
+      "n": 230
+    },
+    "CYP3A4_pIC50_direct_inhibition": {
+      "MAE": 0.5213076319673591,
+      "R2": 0.6021399264873811,
+      "ST-RAE": 0.40706153156387653,
+      "n": 337
+    },
+    "macro_ST-RAE": 0.6518515965489036
+  },
+  "split": "validation"
+}
