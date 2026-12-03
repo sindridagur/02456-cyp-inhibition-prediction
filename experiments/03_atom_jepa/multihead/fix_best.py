@@ -48,8 +48,32 @@ def main():
         saved_class["std"],
     )
 
+    vp = val[["SMILES", "Molecule_Name"]].copy()
+    vp[conf.targets] = pred
+    vp.to_csv(args.run_folder / "validation_class_predictions.csv", index=False)
+
     metrics_class = metrics(val, pred, conf.targets, conf.task)
     print(metrics_class["macro_MCC"])
+
+    test_all = pd.read_csv("data/reg-and-classification/test.csv")
+    test = test_all.copy()
+
+    test_pred = predict(
+        model,
+        model.loader(test, conf.targets, conf.train.batch_size),
+        conf.task,
+        saved_class["mean"],
+        saved_class["std"],
+    )
+
+    tp = test[["SMILES", "Molecule_Name"]].copy()
+    tp[conf.targets] = test_pred
+    tp.to_csv(args.run_folder / "test_class_predictions.csv", index=False)
+
+    metrics_test = metrics(test, test_pred, conf.targets, conf.task)
+    (args.run_folder / "test_class_metrics.json").write_text(
+        json.dumps(metrics_test, indent=2)
+    )
 
 
 if __name__ == "__main__":
