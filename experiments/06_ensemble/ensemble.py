@@ -240,6 +240,12 @@ def main():
     chem_reg_np = chemberta_reg_pred[REG].to_numpy()
 
     mean_ensemble_reg_pred = np.mean([base_reg_np, atom_reg_np, chem_reg_np], axis=0)
+    mean_ensemble_reg_pred_out = test_reg[["SMILES", "Molecule_Name"]].copy()
+    mean_ensemble_reg_pred_out[REG] = mean_ensemble_reg_pred
+    mean_ensemble_reg_pred_out.to_csv(
+        "experiments/06_ensemble/test_reg_predictions.csv", index=False
+    )
+
     test_metrics_mean_ensemble_reg = metrics(
         test_reg, mean_ensemble_reg_pred, REG, "regression"
     )
@@ -255,6 +261,11 @@ def main():
     chem_cls_np = chemberta_cls_pred[CLS].to_numpy()
 
     mean_ensemble_cls_pred = np.mean([base_cls_np, atom_cls_np, chem_cls_np], axis=0)
+    mean_ensemble_cls_pred_out = test_cls[["SMILES", "Molecule_Name"]].copy()
+    mean_ensemble_cls_pred_out[CLS] = mean_ensemble_cls_pred
+    mean_ensemble_cls_pred_out.to_csv(
+        "experiments/06_ensemble/test_cls_predictions.csv", index=False
+    )
     test_metrics_mean_ensemble_cls = metrics(
         test_cls, mean_ensemble_cls_pred, CLS, "classification"
     )
