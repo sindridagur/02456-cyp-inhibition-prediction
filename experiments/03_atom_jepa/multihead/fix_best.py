@@ -49,7 +49,7 @@ def main():
     )
 
     vp = val[["SMILES", "Molecule_Name"]].copy()
-    vp[conf.targets] = pred
+    vp[list(conf.targets)] = pred
     vp.to_csv(args.run_folder / "validation_class_predictions.csv", index=False)
 
     metrics_class = metrics(val, pred, conf.targets, conf.task)
@@ -67,7 +67,7 @@ def main():
     )
 
     tp = test[["SMILES", "Molecule_Name"]].copy()
-    tp[conf.targets] = test_pred
+    tp[list(conf.targets)] = test_pred
     tp.to_csv(args.run_folder / "test_class_predictions.csv", index=False)
 
     metrics_test = metrics(test, test_pred, conf.targets, conf.task)
