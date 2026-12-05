@@ -1,0 +1,28 @@
+task: regression
+data: data
+extra_data: null
+weighted_BCE: null
+hinge_loss_training: true
+regression_loss: mse
+seed: 42
+device: cuda
+train:
+  class_loss_weight: 1.0
+  epochs: 40
+  batch_size: 64
+  weight_decay: 0.0001
+  grad_clip: 1.0
+readout:
+  type: mlp
+  hidden_dim: 512
+  num_layers: 3
+  dropout: 0.1
+model:
+  name: chem_berta
+  type: chem_berta
+  checkpoint: DeepChem/ChemBERTa-77M-MTR
+  freeze_encoder: false
+  encoder_lr: 2.0e-05
+  readout_lr: 0.0003
+  pooling: masked_max
+commit_hash: 5773af4-dirty
